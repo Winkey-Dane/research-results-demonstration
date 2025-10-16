@@ -1,0 +1,57 @@
+/* 全局字体与背景 */
+QWidget {
+  background: #FFFFFF;
+  color: #222222;
+  font-family: "Segoe UI", "Microsoft Yahei", Arial, sans-serif;
+  font-size: 12px;
+}
+
+/* 页面标题 */
+#title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+/* 输入框 */
+QLineEdit#input {
+  border: 1px solid #d1d5db;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+/* 主按钮 */
+QPushButton#primary-btn {
+  background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #2196F3, stop:1 #1E88E5);
+  color: white;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+}
+QPushButton#primary-btn:hover {
+  opacity: 0.95;
+}
+QPushButton#primary-btn:pressed {
+  padding-left: 12px;
+}
+
+/* 次要按钮 */
+QPushButton#secondary-btn {
+  background: transparent;
+  color: #1f2937;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+}
+
+/* Flat button */
+QPushButton#flat-btn {
+  background: transparent;
+  border: none;
+}
+
+/* Card-like 页面容器（如需） */
+QWidget#page-main, QWidget#page-login {
+  background: transparent;
+}
