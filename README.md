@@ -20,3 +20,9 @@ python ./tools/generate_requirements.py
 ```bash
 python main.py
 ```
+
+# 代码上传
+
+1. 创建分支
+2. 提交本地分支到远程分支
+3. 提交Merge Request
