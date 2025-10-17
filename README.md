@@ -23,10 +23,10 @@ python main.py
 
 # 代码上传
 
-1. 从`master`分支创建新分支（新分支是工作分支）
+1. 从远端 `master` 分支创建新的本地分支（新分支是工作分支）
 2. 提交更改到本地工作分支
-3. 从`master`分支合并到当前工作分支
+3. 将远端 `master` 分支合并到当前工作分支
 4. 将当前工作分支推送到远程
-5. 在 `gitee` 上提交 `Merge Request`
+5. 在 `gitee` 上提交 `Merge Request`，申请将新分支合并到 `master` 分支
 
 git学习资料：[Git教程](https://www.runoob.com/git/git-tutorial.html)，百度，`chatgpt`
