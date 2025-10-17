@@ -1,1 +1,1 @@
--i https://mirrors.aliyun.com/pypi/simple/ pyqt6==6.9.1
+pyqt6==6.9.1

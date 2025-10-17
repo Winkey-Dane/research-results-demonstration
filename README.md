@@ -7,7 +7,7 @@
 ## 安装依赖
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt -i https://mirrors.aliyun.com/pypi/simple/
 ```
 
 ## 生成依赖(添加新包的时候调用)

@@ -51,8 +51,6 @@ def generate_min_requirements(project_path="."):
             for line in f:
                 pkg = line.split("==")[0].strip()
                 if pkg.lower() in reqs:
-                    if pkg.lower() in mirror_source_map:
-                        line = "-i " + mirror_source_map[pkg.lower()] + " " + line
                     final_lines.append(line.strip())
 
         print(final_lines)
