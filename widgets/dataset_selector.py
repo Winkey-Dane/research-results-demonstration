@@ -83,3 +83,5 @@ class DatasetSelector(QWidget):
         self.current_dataset = dataset_type
         self.combo.setCurrentIndex(0 if dataset_type == "SAR" else 1)
 
+
+

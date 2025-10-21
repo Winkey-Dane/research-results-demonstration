@@ -404,3 +404,5 @@ class DatasetGalleryView(QWidget):
             self.load_thread.wait()
         super().closeEvent(event)
 
+
+
