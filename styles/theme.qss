@@ -3,7 +3,50 @@ QWidget {
   background: #FFFFFF;
   color: #222222;
   font-family: "Segoe UI", "Microsoft Yahei", Arial, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
+}
+
+/* ========== 侧边栏样式 ========== */
+
+/* 侧边栏主容器 */
+Sidebar {
+  background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+    stop:0 #f7fafc, stop:1 #edf2f7);
+  border-right: 1px solid #e2e8f0;
+}
+
+/* 侧边栏按钮 - 未激活状态 */
+SidebarButton {
+  background: transparent;
+  color: #4a5568;
+  border: none;
+  border-radius: 8px;
+  text-align: left;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+SidebarButton:hover {
+  background: rgba(237, 242, 247, 0.8);
+  color: #2d3748;
+}
+
+SidebarButton:pressed {
+  background: rgba(226, 232, 240, 1.0);
+}
+
+/* 侧边栏按钮 - 激活状态 */
+SidebarButton:checked {
+  background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, 
+    stop:0 rgba(66, 153, 225, 0.9), stop:1 rgba(49, 130, 206, 0.9));
+  color: white;
+  font-weight: 600;
+}
+
+SidebarButton:checked:hover {
+  background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, 
+    stop:0 rgba(66, 153, 225, 1.0), stop:1 rgba(49, 130, 206, 1.0));
 }
 
 /* 页面标题 */
@@ -54,4 +97,216 @@ QPushButton#flat-btn {
 /* Card-like 页面容器（如需） */
 QWidget#page-main, QWidget#page-login {
   background: transparent;
+}
+
+/* ========== 功能卡片样式 ========== */
+
+/* 功能卡片 */
+QFrame#feature-card {
+  background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+    stop:0 #ffffff, stop:1 #f8f9fa);
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+QFrame#feature-card:hover {
+  border-color: #4299e1;
+  background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+    stop:0 #f7fafc, stop:1 #edf2f7);
+}
+
+/* ========== Hugging Face 风格样式 ========== */
+
+/* HF 主标题 */
+QLabel#hf-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f2937;
+  padding: 10px 0;
+}
+
+/* HF 主按钮 */
+QPushButton#hf-primary-btn {
+  background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #ff6b35, stop:1 #f7931e);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+QPushButton#hf-primary-btn:hover {
+  background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #e55a2b, stop:1 #e8831a);
+}
+
+/* HF 次要按钮 */
+QPushButton#hf-secondary-btn {
+  background: #f8fafc;
+  color: #374151;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  font-weight: 500;
+  font-size: 14px;
+}
+QPushButton#hf-secondary-btn:hover {
+  background: #f1f5f9;
+  border-color: #d1d5db;
+}
+
+/* HF 成功按钮 */
+QPushButton#hf-success-btn {
+  background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #10b981, stop:1 #059669);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+QPushButton#hf-success-btn:hover {
+  background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #059669, stop:1 #047857);
+}
+
+/* HF 危险按钮 */
+QPushButton#hf-danger-btn {
+  background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #ef4444, stop:1 #dc2626);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+QPushButton#hf-danger-btn:hover {
+  background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #dc2626, stop:1 #b91c1c);
+}
+
+/* 区域标题 */
+QLabel#section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  padding: 8px 0;
+}
+
+/* 上传区域 */
+QFrame#upload-area {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+/* 拖拽区域 */
+QFrame#drop-area {
+  background: #ffffff;
+  border: 2px dashed #d1d5db;
+  border-radius: 12px;
+  padding: 40px;
+}
+QFrame#drop-area:hover {
+  border-color: #ff6b35;
+  background: #fef7f0;
+}
+
+/* 拖拽图标 */
+QLabel#drop-icon {
+  font-size: 48px;
+  color: #9ca3af;
+}
+
+/* 拖拽文本 */
+QLabel#drop-text {
+  font-size: 16px;
+  color: #6b7280;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* 显示区域 */
+QFrame#display-area {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+/* 图片卡片 */
+QFrame#image-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+}
+QFrame#image-card:hover {
+  border-color: #ff6b35;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* 图片显示 */
+QLabel#image-display {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+/* 图片文件名 */
+QLabel#image-filename {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+}
+
+/* 图片信息 */
+QLabel#image-info {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* 状态文本 */
+QLabel#status-text {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* 统计文本 */
+QLabel#stats-text {
+  font-size: 14px;
+  color: #374151;
+  font-weight: 600;
+}
+
+/* HF 进度条 */
+QProgressBar#hf-progress {
+  border: none;
+  border-radius: 6px;
+  background: #f1f5f9;
+  height: 8px;
+}
+QProgressBar#hf-progress::chunk {
+  background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #ff6b35, stop:1 #f7931e);
+  border-radius: 6px;
+}
+
+/* 图片滚动区域 */
+QScrollArea#image-scroll {
+  border: none;
+  background: transparent;
+}
+QScrollArea#image-scroll QScrollBar:vertical {
+  background: #f1f5f9;
+  width: 8px;
+  border-radius: 4px;
+}
+QScrollArea#image-scroll QScrollBar::handle:vertical {
+  background: #cbd5e1;
+  border-radius: 4px;
+  min-height: 20px;
+}
+QScrollArea#image-scroll QScrollBar::handle:vertical:hover {
+  background: #94a3b8;
 }
