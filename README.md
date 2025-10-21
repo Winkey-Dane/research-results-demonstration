@@ -19,6 +19,16 @@ python ./tools/generate_requirements.py
 
 ```bash
 python main.py
+
+
+# 打包应用
+
+```bash
+# 如果没有pyinstaller，请安装
+pip install pyinstaller
+
+# 打包，自动识别平台
+python ./build.py
 ```
 
 # 代码上传
