@@ -19,7 +19,7 @@ python ./tools/generate_requirements.py
 
 ```bash
 python main.py
-
+```
 
 # 打包应用
 

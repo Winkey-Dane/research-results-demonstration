@@ -5,19 +5,17 @@ from PyQt6.QtWidgets import (QApplication, QMainWindow, QPushButton,
 from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QFont, QPalette, QColor, QPixmap, QDesktopServices
 
-class HomePage(QMainWindow):
-    def __init__(self):
+from core.signal_bus import SignalBus
+
+
+class HomePage(QWidget):
+    def __init__(self, router):
         super().__init__()
-        
-        # 窗口基本设置
-        self.setWindowTitle("空间信息研究院")
-        self.setGeometry(500, 500, 1500, 900)
-        self.setMinimumSize(900, 500)
+        self.router = router
         
         # 中央容器（承载背景和内容）
-        self.central_widget = QWidget()
-        self.setCentralWidget(self.central_widget)
-        self.central_widget.setStyleSheet("background: transparent;")
+        self.central_widget = self
+        self.setStyleSheet("background: transparent;")
         
         # 1. 初始化图片背景（底层）
         self.init_image_background()
@@ -32,7 +30,8 @@ class HomePage(QMainWindow):
         self.background_label = QLabel(self.central_widget)
         self.background_label.setGeometry(self.central_widget.rect())
         # 替换为你的背景图片路径（同目录下的图片文件）
-        image_path = "assets/Home/end_background.png"  
+        image_path = "../assets/Home/end_background.png"
+        print(__file__)
         pixmap = QPixmap(image_path)
         
         # 检查图片是否加载成功（调试用）
@@ -79,7 +78,7 @@ class HomePage(QMainWindow):
         logo_layout.addStretch(1)  # 左右伸缩，使 Logo 居中
 
         self.logo_label = QLabel()
-        logo_path = "assets/Home/logo.png"  # 替换为你的 Logo 图片路径（同目录下）
+        logo_path = "../assets/Home/logo.png"  # 替换为你的 Logo 图片路径（同目录下）
         logo_pixmap = QPixmap(logo_path)
 
         if logo_pixmap.isNull():
@@ -213,7 +212,7 @@ class HomePage(QMainWindow):
         window_width = self.width()
         window_height = self.height()
         base_size = min(window_width, window_height)
-        
+
         # 主标题尺寸
         title_font_size = max(40, min(10, int(base_size * 0.08)))
         title_font = QFont("Orbitron, Roboto, sans-serif")
@@ -261,13 +260,7 @@ class HomePage(QMainWindow):
     def goto_show_page(self):
         # 跳转到成果展示页面（确保Show_Page.py存在且适配PyQt6）
         print("成果展示按钮被点击")  # 添加这句
-        try:
-            from Show_Page import ShowPage
-            self.hide()
-            self.show_page = ShowPage()
-            self.show_page.show()
-        except Exception as e:
-            print(f"跳转失败：{e}")  # 捕获导入或实例化错误
+        SignalBus().navigate.emit('model_list')
     
     def goto_about_url(self):
         target_url = QUrl("https://siri.hdu.edu.cn/")  # 目标链接
@@ -275,6 +268,7 @@ class HomePage(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    window = HomePage()
-    window.showFullScreen() 
+    window = QMainWindow()
+    window.setCentralWidget(HomePage(window))
+    window.showMaximized()
     sys.exit(app.exec())  # PyQt6 中 exec_() 改为 exec()

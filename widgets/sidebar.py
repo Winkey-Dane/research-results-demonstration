@@ -116,8 +116,8 @@ class Sidebar(QWidget):
         main_layout.addStretch()
         
         # 底部信息区域
-        footer_widget = self.create_footer_section()
-        main_layout.addWidget(footer_widget)
+        # footer_widget = self.create_footer_section()
+        # main_layout.addWidget(footer_widget)
         
         self.setLayout(main_layout)
     
@@ -190,7 +190,7 @@ class Sidebar(QWidget):
         navigation_items = [
             {
                 "name": "主页",
-                "route": "main",
+                "route": "home_page",
                 "icon": os.path.join(base_path, "web/static/images/icons/home.png")
             },
             {
@@ -238,44 +238,11 @@ class Sidebar(QWidget):
                 border-radius: 10px;
             }
         """)
-        
+
         layout = QVBoxLayout()
         layout.setContentsMargins(15, 12, 15, 12)
         layout.setSpacing(8)
-        
-        # 用户信息
-        user_label = QLabel("👤 管理员")
-        user_label.setStyleSheet("""
-            font-size: 13px;
-            font-weight: 600;
-            color: #2d3748;
-            background: transparent;
-        """)
-        
-        # 退出按钮
-        logout_btn = QPushButton("🚪 退出登录")
-        logout_btn.setObjectName("logout-btn")
-        logout_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        logout_btn.setStyleSheet("""
-            QPushButton#logout-btn {
-                background: transparent;
-                color: #e53e3e;
-                border: none;
-                text-align: left;
-                padding: 6px 0;
-                font-size: 12px;
-                font-weight: 500;
-            }
-            QPushButton#logout-btn:hover {
-                color: #c53030;
-                text-decoration: underline;
-            }
-        """)
-        logout_btn.clicked.connect(lambda: self.navigate.emit('login'))
-        
-        layout.addWidget(user_label)
-        layout.addWidget(logout_btn)
-        
+
         widget.setLayout(layout)
         return widget
     

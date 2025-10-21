@@ -1,15 +1,9 @@
-<<<<<<< HEAD
 import sys
-from PyQt6.QtWidgets import (QApplication, QMainWindow, QPushButton, 
+from PyQt6.QtWidgets import (QApplication, QMainWindow, QPushButton,
                              QVBoxLayout, QHBoxLayout, QWidget, QLabel,
-                             QSizePolicy)
+                             QSizePolicy, QFrame, QGridLayout)
 from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QFont, QPixmap, QDesktopServices
-=======
-from PyQt6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHBoxLayout, QGridLayout, QFrame
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QFont
->>>>>>> origin/master
 from core.signal_bus import SignalBus
 from widgets.custom_widgets import ImageButton
 
@@ -94,7 +88,6 @@ class MainView(QWidget):
         self.init_ui()
 
     def init_ui(self):
-<<<<<<< HEAD
         self.setWindowTitle("空间信息研究院")
         self.setGeometry(500, 500, 1500, 900)
         self.setMinimumSize(900, 500)
@@ -103,8 +96,7 @@ class MainView(QWidget):
         self.load_qss_style("home_style.qss")
         
         # 中央容器（承载背景和内容）
-        self.central_widget = QWidget()
-        self.setCentralWidget(self.central_widget)
+        self.central_widget = self
         self.central_widget.setObjectName("central_widget")  # 用于QSS定位
         
         # 1. 初始化图片背景（底层）
@@ -139,8 +131,8 @@ class MainView(QWidget):
         else:
             self.background_label.setPixmap(pixmap.scaled(
                 self.central_widget.size(),
-                Qt.KeepAspectRatioByExpanding,  # 保持比例并铺满
-                Qt.SmoothTransformation  # 平滑缩放
+                Qt.AspectRatioMode.KeepAspectRatioByExpanding,  # 保持比例并铺满
+                Qt.TransformationMode.SmoothTransformation  # 平滑缩放
             ))
         
         self.background_label.lower()  # 置于最底层
@@ -181,17 +173,17 @@ class MainView(QWidget):
             # Logo 加载失败时，显示文字替代
             print(f"⚠️ Logo 加载失败！请检查路径：{logo_path}")
             self.logo_label.setText("Logo")
-            self.logo_label.setAlignment(Qt.AlignCenter)
+            self.logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         else:
             # 缩放 Logo 到合适尺寸
             scaled_logo = logo_pixmap.scaled(
                 400, 400, 
-                Qt.KeepAspectRatio,  # 保持图片比例
-                Qt.SmoothTransformation  # 平滑缩放
+                Qt.AspectRatioMode.KeepAspectRatio,  # 保持图片比例
+                Qt.TransformationMode.SmoothTransformation  # 平滑缩放
             )
             self.logo_label.setPixmap(scaled_logo)
 
-        self.logo_label.setAlignment(Qt.AlignCenter)
+        self.logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         logo_layout.addWidget(self.logo_label)
         logo_layout.addStretch(1)
         self.main_v_layout.addLayout(logo_layout)
@@ -202,8 +194,8 @@ class MainView(QWidget):
         
         self.title_label = QLabel("空间信息・成果全景")
         self.title_label.setObjectName("title_label")  # 用于QSS定位
-        self.title_label.setAlignment(Qt.AlignCenter)
-        self.title_label.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title_label.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         
         title_layout.addWidget(self.title_label)
         title_layout.addStretch(1)
@@ -215,9 +207,9 @@ class MainView(QWidget):
         
         self.subtitle_label = QLabel("研究院核心技术与应用成果数字化展示平台")
         self.subtitle_label.setObjectName("subtitle_label")  # 用于QSS定位
-        self.subtitle_label.setAlignment(Qt.AlignCenter)
+        self.subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.subtitle_label.setWordWrap(False)
-        self.subtitle_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.subtitle_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         
         subtitle_layout.addWidget(self.subtitle_label)
         subtitle_layout.addStretch(1)
@@ -233,12 +225,12 @@ class MainView(QWidget):
         # 成果展示按钮（初始状态为悬浮样式）
         self.show_btn = QPushButton("成果展示")
         self.show_btn.setObjectName("show_btn")  # 用于QSS定位
-        self.show_btn.clicked.connect(self.goto_show_page)
+        # self.show_btn.clicked.connect(self.goto_show_page)
         
         # 关于我们按钮（保持默认样式）
         self.about_btn = QPushButton("关于我们")
         self.about_btn.setObjectName("about_btn")  # 用于QSS定位
-        self.about_btn.clicked.connect(self.goto_about_url) 
+        # self.about_btn.clicked.connect(self.goto_about_url)
         
         button_group.addWidget(self.show_btn)
         button_group.addWidget(self.about_btn)
@@ -268,7 +260,7 @@ class MainView(QWidget):
         button_height = max(100, min(60, int(button_width * 0.25)))
         button_font_size = max(12, min(16, int(button_height * 0.3)))
         for btn in [self.show_btn, self.about_btn]:
-            btn.setFont(QFont("Arial", button_font_size, QFont.Bold))
+            btn.setFont(QFont("Arial", button_font_size, QFont.Weight.Bold))
             btn.setMinimumSize(button_width, button_height)
             btn.setMaximumSize(button_width, button_height)
 
@@ -282,43 +274,11 @@ class MainView(QWidget):
                 self.background_label.setPixmap(
                     self.background_label.pixmap().scaled(
                         self.central_widget.size(),
-                        Qt.KeepAspectRatioByExpanding,
-                        Qt.SmoothTransformation
+                        Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                        Qt.TransformationMode.SmoothTransformation
                     )
                 )
         self.adjust_sizes()
-
-    def goto_about_url(self):
-        target_url = QUrl("https://siri.hdu.edu.cn/")  # 目标链接
-        QDesktopServices.openUrl(target_url)  # 调用系统默认浏览器打开链接
-
-
-    def on_logout(self):
-        SignalBus().navigate.emit('login')
-=======
-        self.setObjectName("page-main")
-        self.setStyleSheet("""
-            QWidget#page-main {
-                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 #f7fafc, stop:1 #ffffff);
-            }
-        """)
-
-        main_layout = QVBoxLayout()
-        main_layout.setContentsMargins(40, 40, 40, 40)
-        main_layout.setSpacing(30)
-
-        # 欢迎标题区域
-        welcome_widget = self.create_welcome_section()
-        main_layout.addWidget(welcome_widget)
-        
-        # 功能卡片区域
-        cards_widget = self.create_features_section()
-        main_layout.addWidget(cards_widget)
-        
-        main_layout.addStretch()
-
-        self.setLayout(main_layout)
     
     def create_welcome_section(self):
         """创建欢迎区域"""
@@ -423,4 +383,3 @@ class MainView(QWidget):
         layout.addLayout(grid_layout)
         widget.setLayout(layout)
         return widget
->>>>>>> origin/master
