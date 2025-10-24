@@ -21,10 +21,12 @@ class AIClient:
 
     def set_current_model(self, model_info: ModelInfo):
         """设置当前模型"""
+        print(f"set_current_model: {self}")
         self._model_info = model_info
 
     def client(self) -> BaseAIClient:
         """根据配置动态构造 AI Client"""
+        print(f"client: {self}")
         if not self._model_info:
             raise ValueError(f"No Model has selected!")
         key = self._model_info['input_type'].value + '_' + self._model_info['output_type'].value

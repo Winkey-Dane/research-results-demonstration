@@ -1,7 +1,12 @@
+import asyncio
 import sys
 import os
+
+from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QMainWindow
 from PyQt6.QtCore import Qt
+from qasync import QEventLoop
+
 from core.router import Router
 from utils.path_util import resource_path
 
@@ -19,16 +24,18 @@ class Application:
 
         self.window = QMainWindow()
         self.window.setWindowTitle("信息处理平台")
+        self.window.setWindowIcon(QIcon(resource_path("assets/icon.ico")))
         self.window.setMinimumSize(600, 300)
         self.window.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
 
         # Router (QStackedWidget) will manage central widget
-        self.router = Router(self.window)
 
     def run(self):
+        print("app run")
+        self.router = Router(self.window)
         # 确保已经设置了 central widget，否则创建一个空的
         if self.window.centralWidget() is None:
             from PyQt6.QtWidgets import QLabel
             self.window.setCentralWidget(QLabel("Router not loaded"))
         self.window.show()
-        sys.exit(self.qtapp.exec())
+        # sys.exit(self.qtapp.exec())

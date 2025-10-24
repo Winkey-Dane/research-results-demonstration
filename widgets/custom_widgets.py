@@ -1746,8 +1746,8 @@ class PictureFrameWidget(QFrame):
             self.image_label.setStyleSheet("background: transparent;")
             
             # 显示控制按钮
-            self.close_btn.setVisible(True)
-            self.play_btn.setVisible(True)
+            # self.close_btn.setVisible(True)
+            # self.play_btn.setVisible(True)
             
             # 显示图片信息
             if info_text:

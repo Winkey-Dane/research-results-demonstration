@@ -280,7 +280,7 @@ class DatasetGalleryView(QWidget):
         else:  # Visible
             folder = "model01/Visible/train/images"
         
-        image_folder = os.path.join(resource_path("assets/web/static/images"), folder)
+        image_folder = os.path.join(resource_path("assets/web/static/datasets"), folder)
         
         if not os.path.exists(image_folder):
             self.show_empty_state(f"文件夹不存在: {folder}")

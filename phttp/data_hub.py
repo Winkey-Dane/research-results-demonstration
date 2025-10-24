@@ -49,6 +49,7 @@ class DataHub:
     def __init__(self):
         if self._initialized:
             return
+        self._initialized = True
         self._ai_client = AIClient()
 
     def set_current_model(self, model_id: int) -> bool:

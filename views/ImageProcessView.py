@@ -5,6 +5,8 @@ from PyQt6.QtWidgets import (QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLay
                             QTextEdit, QSplitter)
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QTimer
 from PyQt6.QtGui import QPixmap, QFont, QIcon, QPalette, QColor
+from qasync import asyncSlot
+
 from core.signal_bus import SignalBus
 from phttp.data_hub import DataHub
 from widgets.custom_widgets import (ImageButton, ImageFrame, FileIconButton, ModelSelector, 
@@ -372,7 +374,7 @@ class ImageProcessView(QWidget):
             # === 左侧：上传区域 PictureFrame 显示图片 ===
             self.upload_picture_frame.set_image(pixmap, info_text)
             # 图片加载后，显示运行按钮
-            self.upload_picture_frame.play_btn.setVisible(True)
+            # self.upload_picture_frame.play_btn.setVisible(True)
             
             self.progress_bar.setValue(60)
             
@@ -414,8 +416,9 @@ class ImageProcessView(QWidget):
         # 更新状态
         self.status_label.setText("准备就绪")
         self.stats_label.setText("未加载图片")
-    
-    def process_images(self):
+
+    @asyncSlot()
+    async def process_images(self):
         """处理图片（示例功能）"""
         if not self.image_cards:
             self.status_label.setText("请先上传图片")
@@ -423,19 +426,18 @@ class ImageProcessView(QWidget):
         
         current_model = self.model_selector.get_current_model()
         self.status_label.setText(f"正在使用 {current_model} 处理图片...")
-        # 这里可以添加实际的图片处理逻辑
-        
-        # 模拟处理延迟
-        # QTimer.singleShot(2000, lambda: self.status_label.setText("处理完成！"))
-        DataHub.set_current_model(self.model_info)
-        async def run():
-            res = await DataHub.ai_client().run(self.image_cards[0].image_path)
-            if len(res) > 0:
-                self.preview_picture_frame.set_image(DataHub().get_pixmap(res[0]['url']), res[0]['key'])
-            else:
-                self.preview_picture_frame.set_image(self.current_pixmap, "处理失败")
-        asyncio.run(run())
-    
+
+        print(self.model_info)
+
+        DataHub().set_current_model(self.model_info.get("id", 0))
+        print(self.image_cards[0])
+        res = await DataHub().ai_client().run(self.image_cards[0], "")
+        if len(res) > 0:
+            self.preview_picture_frame.set_image(await DataHub().get_pixmap(res[0]['url']), res[0]['key'])
+        else:
+            self.preview_picture_frame.set_image(self.current_pixmap, "处理失败")
+        # QTimer.singleShot(0, lambda: asyncio.create_task(run()))
+
     def clear_images(self):
         """清空所有图片"""
         self.clear_preview()

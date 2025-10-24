@@ -2,7 +2,7 @@ import asyncio
 
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
                             QFrame, QScrollArea, QGridLayout)
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, pyqtSignal, QTimer
 from PyQt6.QtGui import QPixmap, QCursor
 from core.signal_bus import SignalBus
 import os
@@ -121,6 +121,7 @@ class ModelListView(QWidget):
         self.init_ui()
     
     def init_ui(self):
+        print("ModelListView init")
         self.setObjectName("page-model-list")
         self.setStyleSheet("""
             QWidget#page-model-list {
@@ -167,6 +168,7 @@ class ModelListView(QWidget):
         cards_layout = QGridLayout()
         cards_layout.setSpacing(15)
         cards_layout.setContentsMargins(0, 0, 0, 0)
+        self.cards_layout = cards_layout
         
         # 模型数据
         models = [
@@ -207,17 +209,9 @@ class ModelListView(QWidget):
                 "icon_path": "icons/right01/01.png"
             }
         ]
-        async def get_model_info_list():
-            model_info_list = await DataHub().get_model_info_list()
-            print(model_info_list)
-            for idx, model in enumerate(model_info_list):
-                card = ModelCard(model)
-                card.clicked.connect(self.on_model_click)
-                row = idx // 2
-                col = idx % 2
-                cards_layout.addWidget(card, row, col)
 
-        asyncio.run(get_model_info_list())
+        QTimer.singleShot(0, lambda : asyncio.create_task(self.get_model_info_list()))
+
         # 创建卡片（2列布局）
         # for idx, model in enumerate(models):
         #     card = ModelCard(model)
@@ -237,6 +231,16 @@ class ModelListView(QWidget):
         main_layout.addWidget(scroll_area)
         
         self.setLayout(main_layout)
+
+    async def get_model_info_list(self):
+        model_info_list = await DataHub().get_model_info_list()
+        print(model_info_list)
+        for idx, model in enumerate(model_info_list):
+            card = ModelCard(model)
+            card.clicked.connect(self.on_model_click)
+            row = idx // 2
+            col = idx % 2
+            self.cards_layout.addWidget(card, row, col)
     
     def on_model_click(self, model_id):
         """模型卡片点击事件"""
