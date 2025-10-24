@@ -1,4 +1,5 @@
 import sys
+import os
 from PyQt6.QtWidgets import (QApplication, QMainWindow, QPushButton, 
                              QVBoxLayout, QHBoxLayout, QWidget, QLabel,
                              QSizePolicy)
@@ -6,6 +7,15 @@ from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QFont, QPalette, QColor, QPixmap, QDesktopServices
 
 from core.signal_bus import SignalBus
+
+
+def resource_path(relative_path: str) -> str:
+    """兼容 PyInstaller 的资源路径解析"""
+    try:
+        base_path = sys._MEIPASS  # type: ignore
+    except Exception:
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, relative_path)
 
 
 class HomePage(QWidget):
@@ -29,9 +39,9 @@ class HomePage(QWidget):
         """设置图片背景：铺满窗口、保持比例、置于最底层"""
         self.background_label = QLabel(self.central_widget)
         self.background_label.setGeometry(self.central_widget.rect())
-        # 替换为你的背景图片路径（同目录下的图片文件）
-        image_path = "../assets/Home/end_background.png"
-        print(__file__)
+        # 使用正确的背景图片路径
+        image_path = resource_path("assets/Home/end_background.png")
+        print(f"Loading background image from: {image_path}")
         pixmap = QPixmap(image_path)
         
         # 检查图片是否加载成功（调试用）
@@ -78,7 +88,7 @@ class HomePage(QWidget):
         logo_layout.addStretch(1)  # 左右伸缩，使 Logo 居中
 
         self.logo_label = QLabel()
-        logo_path = "../assets/Home/logo.png"  # 替换为你的 Logo 图片路径（同目录下）
+        logo_path = resource_path("assets/Home/logo.png")  # 使用正确的Logo图片路径
         logo_pixmap = QPixmap(logo_path)
 
         if logo_pixmap.isNull():
@@ -109,12 +119,19 @@ class HomePage(QWidget):
         
         self.title_label = QLabel("空间信息・成果全景")
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        
+        # 直接设置合适的字体大小
+        title_font = QFont("Microsoft YaHei", 58)  # 调整为58px
+        title_font.setWeight(QFont.Weight.Bold)
+        self.title_label.setFont(title_font)
+        
         self.title_label.setStyleSheet("""
             color: #282d7a;
-            letter-spacing: 2px;
+            letter-spacing: 3px;
             text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-            font-family:"Microsoft YaHei";
-            font-weight: bold;
+            font-family: "Microsoft YaHei" !important;
+            font-size: 58px !important;
+            font-weight: bold !important;
         """)
         self.title_label.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         
@@ -128,10 +145,19 @@ class HomePage(QWidget):
         
         self.subtitle_label = QLabel("研究院核心技术与应用成果数字化展示平台")
         self.subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        
+        # 直接设置合适的字体大小
+        subtitle_font = QFont("Microsoft YaHei", 32)  # 设置更大的副标题字体
+        subtitle_font.setWeight(QFont.Weight.Normal)
+        self.subtitle_label.setFont(subtitle_font)
+        
         self.subtitle_label.setStyleSheet("""
             color: #282d7a;
-            font-weight: bold;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            letter-spacing: 1px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            font-family: "Microsoft YaHei" !important;
+            font-size: 20px !important;
+            font-weight: normal !important;
         """)
         self.subtitle_label.setWordWrap(False)
         self.subtitle_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
@@ -213,21 +239,22 @@ class HomePage(QWidget):
         window_height = self.height()
         base_size = min(window_width, window_height)
 
-        # 主标题尺寸
-        title_font_size = max(40, min(10, int(base_size * 0.08)))
-        title_font = QFont("Orbitron, Roboto, sans-serif")
-        title_font.setPointSize(title_font_size)
-        title_font.setWeight(QFont.Weight.Bold)  # PyQt6 中 QFont.Bold 改为 QFont.Weight.Bold
+        # 主标题尺寸 - 设置固定的大字体，不依赖窗口大小
+        title_font_size = 58  # 固定大小
+        title_font = QFont("Microsoft YaHei", title_font_size)
+        title_font.setWeight(QFont.Weight.Bold)
         self.title_label.setFont(title_font)
         
-        # 副标题尺寸
-        subtitle_font_size = max(15, min(10, int(window_width * 0.015)))
-        self.subtitle_label.setFont(QFont("Arial", subtitle_font_size))
+        # 副标题尺寸 - 设置固定的副标题字体
+        subtitle_font_size = 32  # 固定大小
+        subtitle_font = QFont("Microsoft YaHei", subtitle_font_size)
+        subtitle_font.setWeight(QFont.Weight.Normal)
+        self.subtitle_label.setFont(subtitle_font)
         
         # 按钮尺寸
-        button_width = max(100, min(150, int(window_width * 0.15)))
-        button_height = max(50, min(30, int(button_width * 0.25)))
-        button_font_size = max(12, min(16, int(button_height * 0.3)))
+        button_width = max(150, min(150, int(window_width * 0.15)))
+        button_height = max(60, min(30, int(button_width * 0.25)))
+        button_font_size = 18  # 固定按钮字体大小
         for btn in self.findChildren(QPushButton):
             btn.setFont(QFont("Arial", button_font_size, QFont.Weight.Bold))  # 同上，调整字体粗细枚举
             btn.setMinimumSize(button_width, button_height)
