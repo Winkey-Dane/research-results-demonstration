@@ -9,5 +9,7 @@ class ImageToImageClient(BaseAIClient):
                 form.add_field("image", f, filename="input.png", content_type="image/png")
                 form.add_field("prompt", prompt)
                 async with session.post(self.base_url, data=form) as resp:
-                    return await resp.json()
-
+                    if resp.status != 200:
+                        return []
+                    data = await resp.json()
+                    return data.get("output", [])

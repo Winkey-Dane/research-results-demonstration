@@ -7,15 +7,7 @@ from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QFont, QPalette, QColor, QPixmap, QDesktopServices
 
 from core.signal_bus import SignalBus
-
-
-def resource_path(relative_path: str) -> str:
-    """兼容 PyInstaller 的资源路径解析"""
-    try:
-        base_path = sys._MEIPASS  # type: ignore
-    except Exception:
-        base_path = os.path.abspath(".")
-    return os.path.join(base_path, relative_path)
+from utils.path_util import resource_path
 
 
 class HomePage(QWidget):

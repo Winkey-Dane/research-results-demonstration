@@ -7,6 +7,8 @@ class _SignalBus(QObject):
     """
     navigate = pyqtSignal(str)
 
+    data_signal = pyqtSignal(str, dict)
+
 
 # ✅ 单例：模块级全局实例，避免多次初始化
 _signal_bus_instance = None

@@ -45,7 +45,7 @@ class MiddlePanel(tk.Frame):
         self.content_frame.grid_columnconfigure(0, weight=1)
 
         def get_icon(icon_name, size=(18, 18)):
-            path = os.path.join("icons", icon_name)
+            path = os.path.join("../../assets/icons", icon_name)
             if os.path.exists(path):
                 return ImageTk.PhotoImage(Image.open(path).resize(size))
             return None
@@ -215,7 +215,7 @@ class LeftPanel(tk.Frame):
         btn_container.pack(anchor=tk.W, padx=10, pady=20)
 
         def get_image(img_name):
-            path = os.path.join("icons", img_name)
+            path = os.path.join("../../assets/icons", img_name)
             if os.path.exists(path):
                 return ImageTk.PhotoImage(Image.open(path).resize((40, 40)))
             return None
@@ -314,6 +314,6 @@ def main():
 
 
 if __name__ == "__main__":
-    if not os.path.exists("icons"):
-        os.makedirs("icons")
+    if not os.path.exists("../../assets/icons"):
+        os.makedirs("../../assets/icons")
     main()

@@ -4,6 +4,7 @@ import threading
 from typing import Dict, Type
 
 import aiohttp
+from PyQt6.QtGui import QPixmap
 
 from phttp.ai_client import AIClient
 from phttp.base.base import BaseAIClient
@@ -26,7 +27,7 @@ class DataHub:
 
     _dataset_info_list: list[DatasetInfo] = []
 
-    _remote_api: str = ""
+    _remote_api: str = "http://10.63.9.1:52958"
 
 
     def __new__(cls):
@@ -62,14 +63,30 @@ class DataHub:
         """获取当前模型客户端"""
         return self._ai_client.client()
 
+    async def get_pixmap(self, url: str) -> QPixmap:
+        """获取图片"""
+        async with aiohttp.ClientSession() as session:
+            async with session.get(url) as resp:
+                data = await resp.read()
+                pixmap = QPixmap()
+                pixmap.loadFromData(data)
+                return pixmap
+
     async def get_model_info_list(self) -> list[ModelInfo]:
         """获取模型列表"""
         async with aiohttp.ClientSession() as session:
-            async with session.get(f"{self._remote_api}/models") as resp:
+            async with session.get(f"{self._remote_api}/api/models") as resp:
                 res = await resp.json(loads=json_model_info_loads)
-                if res['code'] == 200:
+                if resp.status == 200:
                     self._model_info_list = res['data']
         return self._model_info_list
+
+    def get_model_info(self, model_id: int) -> ModelInfo | None:
+        """获取模型信息"""
+        for model_info in self._model_info_list:
+            if model_info['id'] == model_id:
+                return model_info
+        return None
 
     async def get_dataset_info_list(self) -> list[DatasetInfo]:
         """获取数据集列表"""

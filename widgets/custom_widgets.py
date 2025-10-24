@@ -3,6 +3,8 @@ from PyQt6.QtCore import pyqtProperty, Qt, pyqtSignal, QPointF, QRect
 from PyQt6.QtGui import QPixmap, QPainter, QColor, QFont, QCursor, QPen, QPainterPath, QLinearGradient
 import os
 
+from utils.path_util import resource_path
+
 
 class FlatButton(QPushButton):
     def __init__(self, text=""):
@@ -50,9 +52,9 @@ class ImageButton(QPushButton):
         
     def load_button_images(self):
         """加载按钮图片"""
-        base_path = os.path.abspath(".")
-        normal_path = os.path.join(base_path, "web/static/images/Button_Unclicked.png")
-        clicked_path = os.path.join(base_path, "web/static/images/Button_Onclicked.png")
+        
+        normal_path = resource_path("assets/web/static/images/Button_Unclicked.png")
+        clicked_path = resource_path("assets/web/static/images/Button_Onclicked.png")
         
         if os.path.exists(normal_path):
             self.normal_image = QPixmap(normal_path)
@@ -354,8 +356,8 @@ class ImageFrame(QFrame):
     
     def load_background_image(self):
         """加载背景图片"""
-        base_path = os.path.abspath(".")
-        image_path = os.path.join(base_path, "web/static/images/Image_Select_Frame.png")
+        
+        image_path = resource_path("assets/web/static/images/Image_Select_Frame.png")
         
         if os.path.exists(image_path):
             self.background_image = QPixmap(image_path)
@@ -574,9 +576,9 @@ class FileIconButton(QLabel):
     
     def load_icons(self):
         """加载图标图片"""
-        base_path = os.path.abspath(".")
-        normal_path = os.path.join(base_path, "web/static/images/File_Icon_Unclicked.png")
-        clicked_path = os.path.join(base_path, "web/static/images/File_Icon_Clicked.png")
+        
+        normal_path = resource_path("assets/web/static/images/File_Icon_Unclicked.png")
+        clicked_path = resource_path("assets/web/static/images/File_Icon_Clicked.png")
         
         if os.path.exists(normal_path):
             self.normal_icon = QPixmap(normal_path)
@@ -634,9 +636,8 @@ class ModelSelectorTriggerButton(QPushButton):
     
     def load_button_images(self):
         """加载按钮图片"""
-        base_path = os.path.abspath(".")
-        normal_path = os.path.join(base_path, "web/static/images/Button_Large.png")
-        clicked_path = os.path.join(base_path, "web/static/images/Button_Large_Onclicked.png")
+        normal_path = resource_path("assets/web/static/images/Button_Large.png")
+        clicked_path = resource_path("assets/web/static/images/Button_Large_Onclicked.png")
         
         if os.path.exists(normal_path):
             self.normal_image = QPixmap(normal_path)
@@ -647,12 +648,12 @@ class ModelSelectorTriggerButton(QPushButton):
         """初始化UI"""
         # 按钮原始比例约为 3.32:1 (342x103)
         if self.normal_image and not self.normal_image.isNull():
-            target_height = 50
+            target_height = 60
             aspect_ratio = self.normal_image.width() / self.normal_image.height()
-            target_width = int(target_height * aspect_ratio)
+            target_width = int(target_height * aspect_ratio) + 100
             self.setFixedSize(target_width, target_height)
         else:
-            self.setFixedSize(166, 50)
+            self.setFixedSize(300, 50)
         
         self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.setStyleSheet("background: transparent; border: none;")
@@ -764,8 +765,8 @@ class ModelSelectorPopup(QFrame):
     
     def load_menu_background(self):
         """加载菜单背景图片"""
-        base_path = os.path.abspath(".")
-        image_path = os.path.join(base_path, "web/static/images/Menu.png")
+        
+        image_path = resource_path("assets/web/static/images/Menu.png")
         
         if os.path.exists(image_path):
             self.menu_background = QPixmap(image_path)
@@ -870,22 +871,24 @@ class ModelSelectorPopup(QFrame):
             self.draw_9slice_menu(painter, self.menu_background)
         
         super().paintEvent(event)
-    
+
     def draw_9slice_menu(self, painter, image):
         """绘制9-slice菜单背景"""
         if not image:
             return
-        
+
         img_width = image.width()
         img_height = image.height()
         widget_width = self.width()
         widget_height = self.height()
-        
+
         left = self.slice_left
         right = self.slice_right
         top = self.slice_top
         bottom = self.slice_bottom
-        
+
+        print(f"图片尺寸：{img_width}x{img_height}", f"控件尺寸：{widget_width}x{widget_height}", f"切片参数：{left},{right},{top},{bottom}")
+
         # 验证切片参数
         if left + right >= img_width:
             left = img_width // 3
@@ -893,13 +896,13 @@ class ModelSelectorPopup(QFrame):
         if top + bottom >= img_height:
             top = img_height // 3
             bottom = img_height // 3
-        
+
         # 计算中间区域尺寸
         middle_src_width = img_width - left - right
         middle_src_height = img_height - top - bottom
         middle_dst_width = widget_width - left - right
         middle_dst_height = widget_height - top - bottom
-        
+
         # 四个角
         if left > 0 and top > 0:
             painter.drawPixmap(0, 0, image.copy(0, 0, left, top))
@@ -908,40 +911,49 @@ class ModelSelectorPopup(QFrame):
         if left > 0 and bottom > 0:
             painter.drawPixmap(0, widget_height - bottom, image.copy(0, img_height - bottom, left, bottom))
         if right > 0 and bottom > 0:
-            painter.drawPixmap(widget_width - right, widget_height - bottom, 
-                             image.copy(img_width - right, img_height - bottom, right, bottom))
-        
+            painter.drawPixmap(widget_width - right, widget_height - bottom,
+                               image.copy(img_width - right, img_height - bottom, right, bottom))
+
         # 四条边
         if middle_dst_width > 0 and middle_src_width > 0 and top > 0:
             top_edge = image.copy(left, 0, middle_src_width, top).scaled(
                 middle_dst_width, top, Qt.AspectRatioMode.IgnoreAspectRatio,
                 Qt.TransformationMode.SmoothTransformation)
             painter.drawPixmap(left, 0, top_edge)
-        
+
         if middle_dst_width > 0 and middle_src_width > 0 and bottom > 0:
             bottom_edge = image.copy(left, img_height - bottom, middle_src_width, bottom).scaled(
                 middle_dst_width, bottom, Qt.AspectRatioMode.IgnoreAspectRatio,
                 Qt.TransformationMode.SmoothTransformation)
             painter.drawPixmap(left, widget_height - bottom, bottom_edge)
-        
+
         if middle_dst_height > 0 and middle_src_height > 0 and left > 0:
             left_edge = image.copy(0, top, left, middle_src_height).scaled(
                 left, middle_dst_height, Qt.AspectRatioMode.IgnoreAspectRatio,
                 Qt.TransformationMode.SmoothTransformation)
             painter.drawPixmap(0, top, left_edge)
-        
+
         if middle_dst_height > 0 and middle_src_height > 0 and right > 0:
             right_edge = image.copy(img_width - right, top, right, middle_src_height).scaled(
                 right, middle_dst_height, Qt.AspectRatioMode.IgnoreAspectRatio,
                 Qt.TransformationMode.SmoothTransformation)
             painter.drawPixmap(widget_width - right, top, right_edge)
-        
+
         # 中心区域
         if middle_dst_width > 0 and middle_dst_height > 0 and middle_src_width > 0 and middle_src_height > 0:
             center = image.copy(left, top, middle_src_width, middle_src_height).scaled(
                 middle_dst_width, middle_dst_height, Qt.AspectRatioMode.IgnoreAspectRatio,
                 Qt.TransformationMode.SmoothTransformation)
             painter.drawPixmap(left, top, center)
+
+    def clear_models(self):
+        """清空所有模型选项"""
+        for item in self.model_items:
+            item.deleteLater()
+        self.model_items.clear()
+        self.models.clear()
+        self.current_model = None
+
 
 
 class ModelItem(QFrame):
@@ -964,9 +976,8 @@ class ModelItem(QFrame):
     
     def load_button_backgrounds(self):
         """加载按钮背景图片"""
-        base_path = os.path.abspath(".")
-        normal_path = os.path.join(base_path, "web/static/images/Model_Selector_Button.png")
-        selected_path = os.path.join(base_path, "web/static/images/Model_Selector_Button_Onclicked.png")
+        normal_path = resource_path("assets/web/static/images/Model_Selector_Button.png")
+        selected_path = resource_path("assets/web/static/images/Model_Selector_Button_Onclicked.png")
         
         if os.path.exists(normal_path):
             self.normal_bg = QPixmap(normal_path)
@@ -979,7 +990,7 @@ class ModelItem(QFrame):
         # 按照原图比例锁定尺寸
         if self.normal_bg and not self.normal_bg.isNull():
             # 根据目标高度计算宽度，保持原图比例
-            target_height = 40
+            target_height = 60
             aspect_ratio = self.normal_bg.width() / self.normal_bg.height()
             target_width = int(target_height * aspect_ratio)
             self.setFixedSize(target_width, target_height)
@@ -1108,6 +1119,7 @@ class ModelSelector(QWidget):
         self.popup = ModelSelectorPopup(self)
         self.popup.model_changed.connect(self.on_model_changed)
         self.popup.hide()
+        self.popup.clearMask()
     
     def add_model(self, model_name, description=""):
         """添加模型选项"""
@@ -1142,6 +1154,11 @@ class ModelSelector(QWidget):
             return self.popup.get_current_model()
         return None
 
+    def clear_models(self):
+        """清空所有模型选项"""
+        if self.popup:
+            self.popup.clear_models()
+
 
 class LittleButton(QPushButton):
     """小按钮组件 - 使用 Little_Button 图片"""
@@ -1159,9 +1176,9 @@ class LittleButton(QPushButton):
     
     def load_button_images(self):
         """加载按钮图片"""
-        base_path = os.path.abspath(".")
-        normal_path = os.path.join(base_path, "web/static/images/Little_Button.png")
-        clicked_path = os.path.join(base_path, "web/static/images/Little_Button_Onclicked.png")
+        
+        normal_path = resource_path("assets/web/static/images/Little_Button.png")
+        clicked_path = resource_path("assets/web/static/images/Little_Button_Onclicked.png")
         
         if os.path.exists(normal_path):
             self.normal_image = QPixmap(normal_path)
@@ -1279,9 +1296,9 @@ class StartButton(QPushButton):
     
     def load_button_images(self):
         """加载按钮图片"""
-        base_path = os.path.abspath(".")
-        normal_path = os.path.join(base_path, "web/static/images/Button_Start.png")
-        clicked_path = os.path.join(base_path, "web/static/images/Button_Start_Onclicked.png")
+        
+        normal_path = resource_path("assets/web/static/images/Button_Start.png")
+        clicked_path = resource_path("assets/web/static/images/Button_Start_Onclicked.png")
         
         if os.path.exists(normal_path):
             self.normal_image = QPixmap(normal_path)
@@ -1404,15 +1421,15 @@ class BackButton(QPushButton):
     
     def load_images(self):
         """加载所有图层图片"""
-        base_path = os.path.abspath(".")
+        
         
         # 背景图层
-        bg_normal_path = os.path.join(base_path, "web/static/images/back_unclicked.png")
-        bg_clicked_path = os.path.join(base_path, "web/static/images/back_onclicked.png")
+        bg_normal_path = resource_path("assets/web/static/images/back_unclicked.png")
+        bg_clicked_path = resource_path("assets/web/static/images/back_onclicked.png")
         
         # 文字图层
-        text_normal_path = os.path.join(base_path, "web/static/images/back_text_unclicked.png")
-        text_clicked_path = os.path.join(base_path, "web/static/images/back_text_onclicked.png")
+        text_normal_path = resource_path("assets/web/static/images/back_text_unclicked.png")
+        text_clicked_path = resource_path("assets/web/static/images/back_text_onclicked.png")
         
         if os.path.exists(bg_normal_path):
             self.bg_normal = QPixmap(bg_normal_path)
@@ -1509,8 +1526,8 @@ class CloseButton(QLabel):
     
     def load_icon(self):
         """加载关闭图标"""
-        base_path = os.path.abspath(".")
-        icon_path = os.path.join(base_path, "web/static/images/Button_Close.png")
+        
+        icon_path = resource_path("assets/web/static/images/Button_Close.png")
         
         if os.path.exists(icon_path):
             self.close_icon = QPixmap(icon_path)
@@ -1574,9 +1591,9 @@ class PlayButton(QPushButton):
     
     def load_button_images(self):
         """加载按钮图片"""
-        base_path = os.path.abspath(".")
-        normal_path = os.path.join(base_path, "web/static/images/Play.png")
-        clicked_path = os.path.join(base_path, "web/static/images/Play_Onclicked.png")
+        
+        normal_path = resource_path("assets/web/static/images/Play.png")
+        clicked_path = resource_path("assets/web/static/images/Play_Onclicked.png")
         
         if os.path.exists(normal_path):
             self.normal_image = QPixmap(normal_path)
@@ -1646,8 +1663,8 @@ class PictureFrameWidget(QFrame):
     
     def load_background(self):
         """加载 PictureFrame 背景"""
-        base_path = os.path.abspath(".")
-        bg_path = os.path.join(base_path, "web/static/images/PictureFrame.png")
+        
+        bg_path = resource_path("assets/web/static/images/PictureFrame.png")
         
         if os.path.exists(bg_path):
             self.background_image = QPixmap(bg_path)

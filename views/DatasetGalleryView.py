@@ -2,6 +2,8 @@ from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushBut
                             QFrame, QScrollArea, QGridLayout, QLineEdit, QDialog, QSpinBox)
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QSize
 from PyQt6.QtGui import QPixmap, QCursor
+
+from utils.path_util import resource_path
 from widgets.dataset_selector import DatasetSelector
 from widgets.custom_widgets import LittleButton, BackButton
 from core.signal_bus import SignalBus
@@ -278,7 +280,7 @@ class DatasetGalleryView(QWidget):
         else:  # Visible
             folder = "model01/Visible/train/images"
         
-        image_folder = os.path.join(os.path.abspath("."), "web/static/images", folder)
+        image_folder = os.path.join(resource_path("assets/web/static/images"), folder)
         
         if not os.path.exists(image_folder):
             self.show_empty_state(f"文件夹不存在: {folder}")

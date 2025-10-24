@@ -5,6 +5,8 @@ from PyQt6.QtGui import QPixmap, QCursor
 from core.signal_bus import SignalBus
 import os
 
+from utils.path_util import resource_path
+
 
 class DatasetCard(QFrame):
     """数据集卡片组件"""
@@ -40,7 +42,7 @@ class DatasetCard(QFrame):
         # 图标
         icon_label = QLabel()
         icon_label.setFixedSize(40, 40)
-        icon_path = os.path.join(os.path.abspath("."), "web/static/images", self.dataset_data["icon_path"])
+        icon_path = os.path.join(resource_path("assets/web/static/images"), self.dataset_data["icon_path"])
         
         if os.path.exists(icon_path):
             pixmap = QPixmap(icon_path).scaled(40, 40, Qt.AspectRatioMode.KeepAspectRatio, 

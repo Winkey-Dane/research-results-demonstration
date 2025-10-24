@@ -16,7 +16,7 @@ import shutil
 # =============================
 APP_NAME = "信息处理平台"
 ENTRY_FILE = "main.py"
-ICON_PATH = "assets/icon.png"
+ICON_PATH = "assets/icon.ico"
 EXTRA_DATA = [
     ("styles/theme.qss", "styles"),
     ("assets", "assets"),

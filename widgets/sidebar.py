@@ -7,6 +7,8 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QPixmap, QFont, QIcon
 import os
 
+from utils.path_util import resource_path
+
 
 class SidebarButton(QPushButton):
     """侧边栏导航按钮"""
@@ -191,27 +193,22 @@ class Sidebar(QWidget):
             {
                 "name": "主页",
                 "route": "home_page",
-                "icon": os.path.join(base_path, "web/static/images/icons/home.png")
+                "icon": resource_path("web/static/images/icons/home.png")
             },
-            {
-                "name": "图片处理",
-                "route": "image_process",
-                "icon": os.path.join(base_path, "web/static/images/icons/gc1.png")
-            },
+            # {
+            #     "name": "图片处理",
+            #     "route": "image_process",
+            #     "icon": resource_path("web/static/images/icons/gc1.png")
+            # },
             {
                 "name": "模型库",
                 "route": "model_list",
-                "icon": os.path.join(base_path, "web/static/images/icons/gc2.png")
+                "icon": resource_path("web/static/images/icons/gc2.png")
             },
             {
                 "name": "数据集浏览",
                 "route": "dataset_list",
-                "icon": os.path.join(base_path, "web/static/images/icons/gc3.png")
-            },
-            {
-                "name": "模型演示",
-                "route": "model_demo",
-                "icon": os.path.join(base_path, "web/static/images/icons/gc4.png")
+                "icon": resource_path("web/static/images/icons/gc3.png")
             }
         ]
         

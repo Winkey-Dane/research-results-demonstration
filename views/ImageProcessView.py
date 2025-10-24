@@ -1,9 +1,12 @@
-from PyQt6.QtWidgets import (QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, 
+import asyncio
+
+from PyQt6.QtWidgets import (QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout,
                             QGridLayout, QFrame, QScrollArea, QFileDialog, QProgressBar,
                             QTextEdit, QSplitter)
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QTimer
 from PyQt6.QtGui import QPixmap, QFont, QIcon, QPalette, QColor
 from core.signal_bus import SignalBus
+from phttp.data_hub import DataHub
 from widgets.custom_widgets import (ImageButton, ImageFrame, FileIconButton, ModelSelector, 
                                    LittleButton, CloseButton, BackButton, StartButton, PictureFrameWidget)
 import os
@@ -68,7 +71,7 @@ class ImageCard(QFrame):
         close_btn = CloseButton()
         close_btn.clicked.connect(lambda: self.remove_requested.emit(self))
         top_layout.addWidget(close_btn)
-        
+
         # 图片显示
         image_label = QLabel()
         image_label.setPixmap(pixmap)
@@ -112,6 +115,8 @@ class ImageProcessView(QWidget):
         self.current_image_path = None
         self.current_pixmap = None
         self.load_thread = None
+        self.model_info = None
+        SignalBus().data_signal.connect(self.handle_data_signal)
         self.init_ui()
 
     def init_ui(self):
@@ -168,7 +173,7 @@ class ImageProcessView(QWidget):
         layout.setSpacing(25)
         
         # 标题
-        title_label = QLabel("📂 选择图片")
+        title_label = QLabel("模型输入")
         title_label.setStyleSheet("font-size: 18px; font-weight: bold; color: #2c3e50; background: transparent;")
         title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
@@ -219,7 +224,7 @@ class ImageProcessView(QWidget):
         layout.addWidget(title_label)
         layout.addWidget(self.upload_picture_frame, alignment=Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(select_btn, alignment=Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(self.status_label)
+        layout.addWidget(self.status_label, alignment=Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.progress_bar, alignment=Qt.AlignmentFlag.AlignCenter)
         layout.addSpacing(10)
         layout.addWidget(control_panel)
@@ -243,7 +248,7 @@ class ImageProcessView(QWidget):
         layout.setSpacing(25)
         
         # 标题
-        display_title = QLabel("🖼️ 图片预览")
+        display_title = QLabel("模型输出")
         display_title.setStyleSheet("font-size: 18px; font-weight: bold; color: #2c3e50; background: transparent;")
         display_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
@@ -258,7 +263,7 @@ class ImageProcessView(QWidget):
         self.preview_picture_frame.close_btn.setEnabled(False)
         
         # 统计信息
-        self.stats_label = QLabel("未加载图片")
+        self.stats_label = QLabel("")
         self.stats_label.setStyleSheet("font-size: 14px; color: #6c757d; background: transparent;")
         self.stats_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
@@ -285,7 +290,7 @@ class ImageProcessView(QWidget):
         layout.setSpacing(20)
         
         # 模型选择器区域
-        model_label = QLabel("🤖 选择处理模型")
+        model_label = QLabel("选择模型")
         model_label.setStyleSheet("font-size: 15px; font-weight: bold; color: #495057; background: transparent;")
         
         self.model_selector = ModelSelector()
@@ -296,7 +301,7 @@ class ImageProcessView(QWidget):
         self.model_selector.model_changed.connect(self.on_model_changed)
         
         # 操作按钮区域
-        action_label = QLabel("⚡ 快速操作")
+        action_label = QLabel("快速操作")
         action_label.setStyleSheet("font-size: 15px; font-weight: bold; color: #495057; background: transparent;")
         
         buttons_layout = QHBoxLayout()
@@ -372,7 +377,7 @@ class ImageProcessView(QWidget):
             self.progress_bar.setValue(60)
             
             # === 右侧：预览区域 PictureFrame 显示大图 ===
-            self.preview_picture_frame.set_image(pixmap, info_text)
+            # self.preview_picture_frame.set_image(pixmap, info_text)
             # 确保右侧不显示任何按钮（纯预览）
             self.preview_picture_frame.play_btn.setVisible(False)
             self.preview_picture_frame.close_btn.setVisible(False)
@@ -382,7 +387,7 @@ class ImageProcessView(QWidget):
             # 更新状态
             self.progress_bar.setVisible(False)
             self.status_label.setText("✓ 图片加载完成")
-            self.stats_label.setText("已加载: 1 张图片")
+            self.stats_label.setText("")
             
             # 标记为已有图片
             self.image_cards = [image_path]
@@ -421,7 +426,15 @@ class ImageProcessView(QWidget):
         # 这里可以添加实际的图片处理逻辑
         
         # 模拟处理延迟
-        QTimer.singleShot(2000, lambda: self.status_label.setText("处理完成！"))
+        # QTimer.singleShot(2000, lambda: self.status_label.setText("处理完成！"))
+        DataHub.set_current_model(self.model_info)
+        async def run():
+            res = await DataHub.ai_client().run(self.image_cards[0].image_path)
+            if len(res) > 0:
+                self.preview_picture_frame.set_image(DataHub().get_pixmap(res[0]['url']), res[0]['key'])
+            else:
+                self.preview_picture_frame.set_image(self.current_pixmap, "处理失败")
+        asyncio.run(run())
     
     def clear_images(self):
         """清空所有图片"""
@@ -430,4 +443,15 @@ class ImageProcessView(QWidget):
     def on_model_changed(self, model_name):
         """模型选择变化回调"""
         self.status_label.setText(f"已选择模型: {model_name}")
- 
+
+    def handle_data_signal(self, view_name, data: dict = None):
+        """处理数据信号"""
+        print("handle_data_signal ", self.router.pages[view_name], self)
+        if self.router.pages[view_name] != self:
+            return
+        if data is None:
+            return
+        model_id = data.get("model_id", -1)
+        self.model_info = DataHub().get_model_info(model_id)
+        self.model_selector.clear_models()
+        self.model_selector.add_model(self.model_info.get("name", ""), self.model_info.get("description", ""))

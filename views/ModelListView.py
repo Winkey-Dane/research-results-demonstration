@@ -1,16 +1,22 @@
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
+import asyncio
+
+from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
                             QFrame, QScrollArea, QGridLayout)
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QPixmap, QCursor
 from core.signal_bus import SignalBus
 import os
 
+from phttp.data_hub import DataHub
+from ptypes.model_info import ModelInfo
+from utils.path_util import resource_path
+
 
 class ModelCard(QFrame):
     """模型卡片组件"""
-    clicked = pyqtSignal(str)  # 点击时发送模型名称
+    clicked = pyqtSignal(int)  # 点击时发送模型名称
     
-    def __init__(self, model_data, parent=None):
+    def __init__(self, model_data: ModelInfo, parent=None):
         super().__init__(parent)
         self.model_data = model_data
         self.init_ui()
@@ -40,7 +46,7 @@ class ModelCard(QFrame):
         # 图标
         icon_label = QLabel()
         icon_label.setFixedSize(40, 40)
-        icon_path = os.path.join(os.path.abspath("."), "web/static/images", self.model_data["icon_path"])
+        icon_path = resource_path("assets/icons/right01/01.png")
         
         if os.path.exists(icon_path):
             pixmap = QPixmap(icon_path).scaled(40, 40, Qt.AspectRatioMode.KeepAspectRatio, 
@@ -66,7 +72,7 @@ class ModelCard(QFrame):
         """)
         name_label.setWordWrap(False)
         
-        type_label = QLabel(self.model_data["type"])
+        type_label = QLabel(self.model_data["category"].value)
         type_label.setStyleSheet("""
             background: #e6f7ff;
             color: #007bff;
@@ -81,7 +87,7 @@ class ModelCard(QFrame):
         title_layout.addStretch()
         
         # 描述
-        desc_label = QLabel(self.model_data["desc"])
+        desc_label = QLabel(self.model_data.get("description", ""))
         desc_label.setStyleSheet("""
             font-size: 12px;
             color: #6c757d;
@@ -102,7 +108,7 @@ class ModelCard(QFrame):
     def mousePressEvent(self, event):
         """鼠标点击事件"""
         if event.button() == Qt.MouseButton.LeftButton:
-            self.clicked.emit(self.model_data["name"])
+            self.clicked.emit(self.model_data["id"])
         super().mousePressEvent(event)
 
 
@@ -201,14 +207,24 @@ class ModelListView(QWidget):
                 "icon_path": "icons/right01/01.png"
             }
         ]
-        
+        async def get_model_info_list():
+            model_info_list = await DataHub().get_model_info_list()
+            print(model_info_list)
+            for idx, model in enumerate(model_info_list):
+                card = ModelCard(model)
+                card.clicked.connect(self.on_model_click)
+                row = idx // 2
+                col = idx % 2
+                cards_layout.addWidget(card, row, col)
+
+        asyncio.run(get_model_info_list())
         # 创建卡片（2列布局）
-        for idx, model in enumerate(models):
-            card = ModelCard(model)
-            card.clicked.connect(self.on_model_click)
-            row = idx // 2
-            col = idx % 2
-            cards_layout.addWidget(card, row, col)
+        # for idx, model in enumerate(models):
+        #     card = ModelCard(model)
+        #     card.clicked.connect(self.on_model_click)
+        #     row = idx // 2
+        #     col = idx % 2
+        #     cards_layout.addWidget(card, row, col)
         
         # 设置列拉伸
         cards_layout.setColumnStretch(0, 1)
@@ -222,9 +238,9 @@ class ModelListView(QWidget):
         
         self.setLayout(main_layout)
     
-    def on_model_click(self, model_name):
+    def on_model_click(self, model_id):
         """模型卡片点击事件"""
-        print(f"点击了模型: {model_name}")
+        print(f"点击了模型: {model_id}")
         # TODO: 实现模型详情页跳转
-        # SignalBus().navigate.emit(f'model_detail:{model_name}')
-
+        SignalBus().navigate.emit("image_process")
+        SignalBus().data_signal.emit("image_process", {"model_id": model_id})
