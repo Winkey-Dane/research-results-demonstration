@@ -7,13 +7,14 @@ from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QFont, QPalette, QColor, QPixmap, QDesktopServices
 
 from core.signal_bus import SignalBus
+from ptypes.page_type import PageType
 from utils.path_util import resource_path
+from views.navigation_frame import NavigationFrame
 
 
-class HomePage(QWidget):
-    def __init__(self, router):
-        super().__init__()
-        self.router = router
+class HomePage(NavigationFrame):
+    def __init__(self):
+        super().__init__(PageType.HOME_PAGE, parent=None)
         
         # 中央容器（承载背景和内容）
         self.central_widget = self
@@ -279,7 +280,7 @@ class HomePage(QWidget):
     def goto_show_page(self):
         # 跳转到成果展示页面（确保Show_Page.py存在且适配PyQt6）
         print("成果展示按钮被点击")  # 添加这句
-        SignalBus().navigate.emit('model_list')
+        SignalBus().navigate.emit(PageType.MODEL_PREVIEW)
     
     def goto_about_url(self):
         target_url = QUrl("https://siri.hdu.edu.cn/")  # 目标链接

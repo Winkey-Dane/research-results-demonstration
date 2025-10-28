@@ -5,7 +5,9 @@ from PyQt6.QtGui import QPixmap, QCursor
 from core.signal_bus import SignalBus
 import os
 
+from ptypes.page_type import PageType
 from utils.path_util import resource_path
+from views.navigation_frame import NavigationFrame
 
 
 class DatasetCard(QFrame):
@@ -108,12 +110,11 @@ class DatasetCard(QFrame):
         super().mousePressEvent(event)
 
 
-class DatasetListView(QWidget):
+class DatasetListView(NavigationFrame):
     """数据集列表展示页（对应 Right02）"""
     
-    def __init__(self, router):
-        super().__init__()
-        self.router = router
+    def __init__(self):
+        super().__init__(PageType.DATASET_PREVIEW)
         self.init_ui()
     
     def init_ui(self):

@@ -9,7 +9,9 @@ import os
 
 from phttp.data_hub import DataHub
 from ptypes.model_info import ModelInfo
+from ptypes.page_type import PageType
 from utils.path_util import resource_path
+from views.navigation_frame import NavigationFrame
 
 
 class ModelCard(QFrame):
@@ -112,17 +114,15 @@ class ModelCard(QFrame):
         super().mousePressEvent(event)
 
 
-class ModelListView(QWidget):
+class ModelListView(NavigationFrame):
     """模型列表展示页（对应 Right01）"""
     
-    def __init__(self, router):
-        super().__init__()
-        self.router = router
+    def __init__(self):
+        super().__init__(PageType.MODEL_PREVIEW)
         self.init_ui()
     
     def init_ui(self):
         print("ModelListView init")
-        self.setObjectName("page-model-list")
         self.setStyleSheet("""
             QWidget#page-model-list {
                 background: qlineargradient(x1:0, y1:0, x2:0, y2:1,

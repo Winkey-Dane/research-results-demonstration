@@ -1,11 +1,13 @@
 from PyQt6.QtCore import QObject, pyqtSignal
 
+from ptypes.page_type import PageType
+
 
 class _SignalBus(QObject):
     """
     真正的信号对象，外部不直接实例化它
     """
-    navigate = pyqtSignal(str)
+    navigate = pyqtSignal(PageType)
 
     data_signal = pyqtSignal(str, dict)
 

@@ -1,7 +1,7 @@
 from PyQt6.QtWidgets import QStackedWidget, QWidget
 
 from animations.slide_switch import slide_switch
-from views.Home_Page import HomePage
+from views.home_page import HomePage
 from views.LoginView import LoginView
 from views.MainView import MainView
 from views.ImageProcessView import ImageProcessView
@@ -41,24 +41,24 @@ class Router:
         # 注册所有内容页面到主容器的堆栈中
         # self.register('home_page', HomePage(self))
         # self.register('main', MainView(self))
-        self.register('image_process', ImageProcessView(self))
-        self.register('model_demo', ModelDemoView(self))
-        self.register('model_list', ModelListView(self))
-        self.register('dataset_list', DatasetListView(self))
-        
-        # 数据集浏览页
-        self.register('dataset_gallery:SAR', DatasetGalleryView(self, "SAR"))
-        self.register('dataset_gallery:Visible', DatasetGalleryView(self, "Visible"))
+        # self.register('image_process', ImageProcessView(self))
+        # self.register('model_demo', ModelDemoView(self))
+        # self.register('model_list', ModelListView(self))
+        # self.register('dataset_list', DatasetListView(self))
+        #
+        # # 数据集浏览页
+        # self.register('dataset_gallery:SAR', DatasetGalleryView(self, "SAR"))
+        # self.register('dataset_gallery:Visible', DatasetGalleryView(self, "Visible"))
 
         # 设置初始页面为登录页
         self.outer_stack.setCurrentIndex(0)
         self.main_window.setCentralWidget(self.outer_stack)
 
         # 连接侧边栏导航信号
-        self.sidebar.navigate.connect(self.handle_navigate)
+        # self.sidebar.navigate.connect(self.handle_navigate)
         
         # 监听全局导航信号
-        SignalBus().navigate.connect(self.handle_navigate)
+        # SignalBus().navigate.connect(self.handle_navigate)
 
     def register(self, name: str, widget: QWidget):
         """注册页面到内容堆栈"""
