@@ -32,26 +32,31 @@ class HomePage(NavigationFrame):
         """设置图片背景：铺满窗口、保持比例、置于最底层"""
         self.background_label = QLabel(self.central_widget)
         self.background_label.setGeometry(self.central_widget.rect())
-        # 使用正确的背景图片路径
+        self.background_label.setScaledContents(False)
+        
+        # 使用正确的背景图片路径并缓存原始图片
         image_path = resource_path("assets/Home/end_background.png")
         print(f"Loading background image from: {image_path}")
-        pixmap = QPixmap(image_path)
+        self.original_background_pixmap = QPixmap(image_path)
         
         # 检查图片是否加载成功（调试用）
-        if pixmap.isNull():
+        if self.original_background_pixmap.isNull():
             print(f"⚠️ 背景图片加载失败！请检查路径：{image_path}")
             self.background_label.setStyleSheet("background-color: #333;")  # 加载失败时显示深灰色
         else:
-            self.background_label.setPixmap(pixmap.scaled(
-                self.central_widget.size(),
-                # PyQt6 调整：缩放模式归类到 AspectRatioMode
-                Qt.AspectRatioMode.KeepAspectRatioByExpanding,  # 保持比例并铺满
-                # PyQt6 调整：变换模式归类到 TransformationMode
-                Qt.TransformationMode.SmoothTransformation  # 平滑缩放
-            ))
+            self._update_background_size()
         
-        self.background_label.setStyleSheet("background-repeat: no-repeat;")
         self.background_label.lower()  # 置于最底层
+    
+    def _update_background_size(self):
+        """更新背景图片尺寸 - 从原始图片重新缩放"""
+        if not self.original_background_pixmap.isNull():
+            scaled_pixmap = self.original_background_pixmap.scaled(
+                self.central_widget.size(),
+                Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                Qt.TransformationMode.SmoothTransformation
+            )
+            self.background_label.setPixmap(scaled_pixmap)
 
     def init_content_layout(self):
         """初始化上层内容：Logo、标题、副标题、按钮等"""
@@ -81,30 +86,39 @@ class HomePage(NavigationFrame):
         logo_layout.addStretch(1)  # 左右伸缩，使 Logo 居中
 
         self.logo_label = QLabel()
-        logo_path = resource_path("assets/Home/logo.png")  # 使用正确的Logo图片路径
-        logo_pixmap = QPixmap(logo_path)
+        self.logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        
+        # 使用正确的Logo图片路径并缓存原始图片
+        logo_path = resource_path("assets/Home/logo.png")
+        self.original_logo_pixmap = QPixmap(logo_path)
 
-        if logo_pixmap.isNull():
+        if self.original_logo_pixmap.isNull():
             # Logo 加载失败时，显示文字替代
             print(f"⚠️ Logo 加载失败！请检查路径：{logo_path}")
             self.logo_label.setText("Logo")
-            self.logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             self.logo_label.setStyleSheet("color: #282d7a; font-size: 24px; font-weight: bold;")
         else:
-            # 缩放 Logo 到合适尺寸
-            scaled_logo = logo_pixmap.scaled(
-                200, 200, 
-                # PyQt6 调整：缩放模式归类到 AspectRatioMode
-                Qt.AspectRatioMode.KeepAspectRatio,  # 保持图片比例
-                # PyQt6 调整：变换模式归类到 TransformationMode
-                Qt.TransformationMode.SmoothTransformation  # 平滑缩放
-            )
-            self.logo_label.setPixmap(scaled_logo)
+            self._update_logo_size()
 
-        self.logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         logo_layout.addWidget(self.logo_label)
         logo_layout.addStretch(1)
         self.main_v_layout.addLayout(logo_layout)
+    
+    def _update_logo_size(self):
+        """更新 Logo 尺寸 - 从原始图片重新缩放"""
+        if not self.original_logo_pixmap.isNull():
+            # 根据窗口大小动态调整 Logo 尺寸
+            window_size = min(self.width(), self.height())
+            logo_size = max(120, min(250, int(window_size * 0.15)))
+            
+            scaled_logo = self.original_logo_pixmap.scaled(
+                logo_size, logo_size,
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation
+            )
+            self.logo_label.setPixmap(scaled_logo)
+            # 设置 QLabel 的固定大小以匹配 pixmap，避免裁剪
+            self.logo_label.setFixedSize(scaled_logo.size())
 
     def add_centered_title(self):
         title_layout = QHBoxLayout()
@@ -166,65 +180,65 @@ class HomePage(NavigationFrame):
         button_group = QHBoxLayout()
         button_group.setSpacing(50)
         
-        # 成果展示按钮（初始状态为悬浮样式）
+        # 成果展示按钮（使用蓝色渐变）
         show_btn = QPushButton("成果展示")
         show_btn.clicked.connect(self.goto_show_page)
-        self.setup_tech_button(show_btn)  # 先应用基础样式
+        show_btn.setFixedSize(200, 56)
+        show_btn.setFont(QFont("Microsoft YaHei", 14, QFont.Weight.Bold))
         
-        # 强制设置“成果展示”按钮初始为悬浮样式
+        # 蓝色渐变样式
         show_btn.setStyleSheet("""
             QPushButton {
-                background-color: rgba(40,45,122,0.95);
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 #0078d4, stop:1 #005a9e);
                 color: white;
-                border: 1px solid #0a192f;
-                border-radius: 6px;
-                box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-                padding: 10px 20px;
+                border: none;
+                border-radius: 8px;
+                padding: 12px 24px;
+                font-weight: bold;
             }
             QPushButton:hover {
-                transform: translateY(-1px);
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 #1084d8, stop:1 #0066b3);
             }
             QPushButton:pressed {
-                transform: translateY(0);
-                box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 #005a9e, stop:1 #004578);
             }
         """)
         
-        # 关于我们按钮（保持默认样式）
+        # 关于我们按钮（使用青色渐变）
         about_btn = QPushButton("关于我们")
-        self.setup_tech_button(about_btn)
-        about_btn.clicked.connect(self.goto_about_url) 
+        about_btn.clicked.connect(self.goto_about_url)
+        about_btn.setFixedSize(200, 56)
+        about_btn.setFont(QFont("Microsoft YaHei", 14, QFont.Weight.Bold))
+        
+        # 青色渐变样式
+        about_btn.setStyleSheet("""
+            QPushButton {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 #17a2b8, stop:1 #138496);
+                color: white;
+                border: none;
+                border-radius: 8px;
+                padding: 12px 24px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 #1fb5cc, stop:1 #1698aa);
+            }
+            QPushButton:pressed {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 #138496, stop:1 #106d7e);
+            }
+        """)
         
         button_group.addWidget(show_btn)
         button_group.addWidget(about_btn)
         buttons_layout.addLayout(button_group)
         buttons_layout.addStretch(1)
         self.main_v_layout.addLayout(buttons_layout)
-
-    def setup_tech_button(self, button):
-        # 通用按钮样式
-        button.setStyleSheet("""
-            QPushButton {
-                background-color: rgba(240,244,248,0.9);
-                color: #0a192f;
-                border: 1px solid #1d192f;
-                border-radius: 6px;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-                padding: 10px 20px;
-            }
-            QPushButton:hover {
-                background-color: rgba(40,45,122,0.95);
-                color: white;
-                border-color: #0a192f;
-                box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-                transform: translateY(-1px);
-            }
-            QPushButton:pressed {
-                transform: translateY(0);
-                box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-            }
-        """)
-        button.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
 
     def adjust_sizes(self):
         """窗口缩放时，调整文字、按钮尺寸"""
@@ -244,6 +258,10 @@ class HomePage(NavigationFrame):
         subtitle_font.setWeight(QFont.Weight.Normal)
         self.subtitle_label.setFont(subtitle_font)
         
+        # Logo 尺寸调整 - 从原始图片重新缩放
+        if hasattr(self, 'original_logo_pixmap'):
+            self._update_logo_size()
+        
         # 按钮尺寸
         button_width = max(150, min(150, int(window_width * 0.15)))
         button_height = max(60, min(30, int(button_width * 0.25)))
@@ -256,19 +274,12 @@ class HomePage(NavigationFrame):
     def resizeEvent(self, event):
         """窗口缩放时：1. 背景图片自适应；2. 内容尺寸调整"""
         super().resizeEvent(event)
-        # 背景图片随窗口同步缩放
-        if hasattr(self, "background_label"):
+        # 背景图片随窗口同步缩放（从原始图片重新缩放，避免质量下降）
+        if hasattr(self, "background_label") and hasattr(self, "original_background_pixmap"):
             self.background_label.setGeometry(self.central_widget.rect())
-            if self.background_label.pixmap():
-                self.background_label.setPixmap(
-                    self.background_label.pixmap().scaled(
-                        self.central_widget.size(),
-                        # PyQt6 调整：缩放模式
-                        Qt.AspectRatioMode.KeepAspectRatioByExpanding,
-                        # PyQt6 调整：变换模式
-                        Qt.TransformationMode.SmoothTransformation
-                    )
-                )
+            self._update_background_size()
+            # 确保背景始终在最底层
+            self.background_label.lower()
         self.adjust_sizes()
 
     def keyPressEvent(self, event):

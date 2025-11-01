@@ -10,8 +10,9 @@ from core.signal_bus import SignalBus
 from ptypes.page_type import PageType
 from utils.path_util import resource_path
 from views.DatasetListView import DatasetListView
-from views.ModelListView import ModelListView
+# from views.ModelListView import ModelListView  # 已弃用：现在使用 ImageProcessView
 from views.home_page import HomePage
+from views.ImageProcessView import ImageProcessView
 from views.navigation_frame import NavigationFrame
 
 
@@ -32,8 +33,11 @@ class MainWindow(MSFluentWindow):
 
     def init_navigation(self):
         self.add_navigation_interface(HomePage(), FIF.HOME, '主页', FIF.HOME_FILL)
-        self.add_navigation_interface(ModelListView(), FIF.APPLICATION, '模型')
+        # 使用图片处理页面替换原来的模型列表页面，保持路由名称为 MODEL_PREVIEW
+        self.add_navigation_interface(ImageProcessView(), FIF.APPLICATION, '模型')
         self.add_navigation_interface(DatasetListView(), FIF.BOOK_SHELF, '数据集')
+        # 原来的 ModelListView 已被 ImageProcessView 替换
+        # self.add_navigation_interface(ModelListView(), FIF.APPLICATION, '模型')
 
         self.navigationInterface.setCurrentItem(PageType.HOME_PAGE.value)
 
