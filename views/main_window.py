@@ -12,6 +12,7 @@ from utils.path_util import resource_path
 from views.DatasetListView import DatasetListView
 from views.ModelListView import ModelListView
 from views.home_page import HomePage
+from views.ImageProcessView import ImageProcessView
 from views.navigation_frame import NavigationFrame
 
 
@@ -34,6 +35,7 @@ class MainWindow(MSFluentWindow):
         self.add_navigation_interface(HomePage(), FIF.HOME, '主页', FIF.HOME_FILL)
         self.add_navigation_interface(ModelListView(), FIF.APPLICATION, '模型')
         self.add_navigation_interface(DatasetListView(), FIF.BOOK_SHELF, '数据集')
+        self.add_navigation_interface(ImageProcessView(), FIF.PHOTO, '图片处理')
 
         self.navigationInterface.setCurrentItem(PageType.HOME_PAGE.value)
 
