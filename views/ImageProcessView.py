@@ -169,7 +169,7 @@ class ImageCard(CardWidget):
 
 class ImageProcessView(NavigationFrame):
     def __init__(self):
-        super().__init__(PageType.IMAGE_PROCESS)
+        super().__init__(PageType.MODEL_PREVIEW)  # 使用模型预览的路由名称
         self.image_cards = []  # 存储所有图片卡片
         self.all_image_paths = []  # 存储所有图片路径
         self.current_preview_image = None  # 当前预览的图片路径
@@ -193,11 +193,8 @@ class ImageProcessView(NavigationFrame):
         # 标题行
         title_row = QHBoxLayout()
         title = TitleLabel("图片处理", self)
-        subtitle = BodyLabel("使用 AI 模型处理您的图片", self)
         
         title_row.addWidget(title)
-        title_row.addSpacing(10)
-        title_row.addWidget(subtitle, alignment=Qt.AlignmentFlag.AlignBottom)
         title_row.addStretch()
         
         # SegmentedWidget 标签栏
