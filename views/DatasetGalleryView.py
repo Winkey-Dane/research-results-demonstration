@@ -51,8 +51,8 @@ class ImageLoadThread(QThread):
             total_count = len(self.image_paths)
             
             for idx, img_path in enumerate(self.image_paths):
-            if not self._is_running:
-                break
+                if not self._is_running:
+                    break
                 
                 # 判断是URL还是本地路径
                 if img_path.startswith('http://') or img_path.startswith('https://'):
@@ -110,18 +110,18 @@ class ImageLoadThread(QThread):
     
     def load_from_local(self, img_path):
         """从本地路径加载图片"""
-            try:
-                pixmap = QPixmap(img_path)
-                if not pixmap.isNull():
-                    scaled = pixmap.scaled(
-                        self.thumbnail_size, self.thumbnail_size,
-                        Qt.AspectRatioMode.KeepAspectRatio,
-                        Qt.TransformationMode.SmoothTransformation
-                    )
-                    self.image_loaded.emit(img_path, scaled)
+        try:
+            pixmap = QPixmap(img_path)
+            if not pixmap.isNull():
+                scaled = pixmap.scaled(
+                    self.thumbnail_size, self.thumbnail_size,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation
+                )
+                self.image_loaded.emit(img_path, scaled)
             else:
                 print(f"无法加载本地图片: {img_path}")
-            except Exception as e:
+        except Exception as e:
             print(f"加载本地图片失败 {img_path}: {e}")
     
     def stop(self):
@@ -567,13 +567,13 @@ class DatasetGalleryView(NavigationFrame):
                             raw_paths = dataset_data
                         else:
                             self.show_empty_state("数据集格式不支持")
-            return
-        
+                            return
+                        
                         # 图片扩展名白名单
                         image_extensions = {'.jpg', '.jpeg', '.png', '.bmp', '.gif', '.webp', '.tiff', '.tif'}
                         
                         # 将相对路径转换为完整URL，并过滤出图片文件
-        self.image_paths = []
+                        self.image_paths = []
                         for path in raw_paths:
                             if isinstance(path, str):
                                 # 检查文件扩展名，只保留图片文件
@@ -603,13 +603,13 @@ class DatasetGalleryView(NavigationFrame):
                     else:
                         self.show_empty_state("数据格式错误：缺少data字段")
                         return
-        
-        # 计算总页数
-        self.total_pages = max(1, (len(self.image_paths) + self.PER_PAGE - 1) // self.PER_PAGE)
-        
-        if self.image_paths:
-            self.load_page(1)
-        else:
+            
+            # 计算总页数
+            self.total_pages = max(1, (len(self.image_paths) + self.PER_PAGE - 1) // self.PER_PAGE)
+            
+            if self.image_paths:
+                self.load_page(1)
+            else:
                 self.show_empty_state("数据集为空")
                 
         except Exception as e:
