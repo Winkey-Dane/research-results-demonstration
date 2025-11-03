@@ -33,14 +33,10 @@ class MainWindow(MSFluentWindow):
 
     def init_navigation(self):
         self.add_navigation_interface(HomePage(), FIF.HOME, '主页', FIF.HOME_FILL)
-        # 使用图片处理页面替换原来的模型列表页面，保持路由名称为 MODEL_PREVIEW
         self.add_navigation_interface(ImageProcessView(), FIF.APPLICATION, '模型')
         self.add_navigation_interface(DatasetListView(), FIF.BOOK_SHELF, '数据集')
-        # 原来的 ModelListView 已被 ImageProcessView 替换
-        # self.add_navigation_interface(ModelListView(), FIF.APPLICATION, '模型')
-
+        
         self.navigationInterface.setCurrentItem(PageType.HOME_PAGE.value)
-
         self.navigationInterface.hide()
 
         SignalBus().navigate.connect(self.change_view)
