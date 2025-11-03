@@ -154,7 +154,7 @@ class DatasetListView(NavigationFrame):
         title_label.setStyleSheet("""
             QLabel {
                 color: white;
-                background: transparent;
+            background: transparent;
                 font-size: 32px;
                 font-weight: 600;
             }
@@ -234,7 +234,7 @@ class DatasetListView(NavigationFrame):
         # 添加到主布局
         main_layout.addWidget(self.banner_container)
         main_layout.addWidget(scroll_area, 1)
-    
+        
     def load_banner_image(self):
         """从 URL 加载 Banner 图片"""
         url = QUrl("https://images.unsplash.com/photo-1598194501777-edbff942e501?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=3269")
