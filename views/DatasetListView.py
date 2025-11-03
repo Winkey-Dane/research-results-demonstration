@@ -1,7 +1,10 @@
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
                             QFrame, QScrollArea, QGridLayout)
-from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtGui import QPixmap, QCursor
+from PyQt6.QtCore import Qt, pyqtSignal, QSize, QUrl
+from PyQt6.QtGui import QPixmap, QCursor, QFont
+from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkRequest, QNetworkReply
+from qfluentwidgets import (CardWidget, SubtitleLabel, TitleLabel, BodyLabel, CaptionLabel,
+                           SmoothScrollArea, FluentIcon, IconWidget, TransparentToolButton)
 from core.signal_bus import SignalBus
 import os
 
@@ -10,214 +13,211 @@ from utils.path_util import resource_path
 from views.navigation_frame import NavigationFrame
 
 
-class DatasetCard(QFrame):
-    """数据集卡片组件"""
-    clicked = pyqtSignal(str)  # 点击时发送数据集名称
+class DatasetCard(CardWidget):
+    """数据集卡片组件 - Fluent Design"""
+    datasetClicked = pyqtSignal(str)  # 点击时发送数据集名称（使用不同的信号名避免冲突）
     
     def __init__(self, dataset_data, parent=None):
         super().__init__(parent)
         self.dataset_data = dataset_data
         self.init_ui()
+        # 连接 CardWidget 的 clicked 信号到我们的处理函数
+        self.clicked.connect(self._on_card_clicked)
+    
+    def _on_card_clicked(self):
+        """卡片被点击时触发"""
+        self.datasetClicked.emit(self.dataset_data["name"])
     
     def init_ui(self):
-        self.setObjectName("dataset-card")
-        self.setStyleSheet("""
-            QFrame#dataset-card {
-                background: white;
-                border: 1px solid #dee2e6;
+        self.setBorderRadius(8)
+        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.setMinimumHeight(120)
+        self.setMaximumHeight(140)
+        
+        layout = QHBoxLayout(self)
+        layout.setSpacing(16)
+        layout.setContentsMargins(20, 16, 20, 16)
+        
+        # 图标 - 使用 IconWidget
+        icon_container = QFrame()
+        icon_container.setFixedSize(56, 56)
+        icon_container.setStyleSheet("""
+            QFrame {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(0, 120, 212, 0.1),
+                    stop:1 rgba(0, 120, 212, 0.05));
                 border-radius: 8px;
-                padding: 15px;
-            }
-            QFrame#dataset-card:hover {
-                border-color: #adb5bd;
-                background: #f8f9fa;
             }
         """)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.setMinimumHeight(100)
-        self.setMaximumHeight(120)
         
-        layout = QHBoxLayout()
-        layout.setSpacing(15)
-        layout.setContentsMargins(10, 10, 10, 10)
+        icon_layout = QVBoxLayout(icon_container)
+        icon_layout.setContentsMargins(0, 0, 0, 0)
         
-        # 图标
-        icon_label = QLabel()
-        icon_label.setFixedSize(40, 40)
-        icon_path = os.path.join(resource_path("assets/web/static/images"), self.dataset_data["icon_path"])
-        
-        if os.path.exists(icon_path):
-            pixmap = QPixmap(icon_path).scaled(40, 40, Qt.AspectRatioMode.KeepAspectRatio, 
-                                             Qt.TransformationMode.SmoothTransformation)
-            icon_label.setPixmap(pixmap)
-        else:
-            icon_label.setStyleSheet("background: #e9ecef; border-radius: 4px;")
+        # 使用 Fluent 图标
+        icon_widget = IconWidget(FluentIcon.FOLDER, icon_container)
+        icon_widget.setFixedSize(32, 32)
+        icon_layout.addWidget(icon_widget, alignment=Qt.AlignmentFlag.AlignCenter)
         
         # 右侧信息区域
         info_layout = QVBoxLayout()
-        info_layout.setSpacing(5)
+        info_layout.setSpacing(8)
+        info_layout.setContentsMargins(0, 0, 0, 0)
         
         # 标题行（名称 + 类型标签）
         title_layout = QHBoxLayout()
-        title_layout.setSpacing(10)
+        title_layout.setSpacing(12)
         
-        name_label = QLabel(self.dataset_data["name"])
-        name_label.setStyleSheet("""
-            font-size: 14px;
-            font-weight: bold;
-            color: #212529;
-            background: transparent;
-        """)
-        name_label.setWordWrap(False)
+        name_label = SubtitleLabel(self.dataset_data["name"])
         
-        type_label = QLabel(self.dataset_data["type"])
-        type_label.setStyleSheet("""
-            background: #d4edda;
-            color: #155724;
-            padding: 2px 8px;
-            border-radius: 3px;
-            font-size: 11px;
+        # 类型标签
+        type_frame = QFrame()
+        type_frame.setMinimumHeight(26)  # 使用 minimum 而不是 fixed，避免裁剪
+        type_frame.setStyleSheet("""
+            QFrame {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 rgba(0, 200, 83, 0.15),
+                    stop:1 rgba(0, 200, 83, 0.1));
+                border-radius: 4px;
+            }
         """)
-        type_label.setFixedHeight(20)
+        type_layout = QHBoxLayout(type_frame)
+        type_layout.setContentsMargins(10, 4, 10, 4)  # 添加垂直边距，避免文字被裁剪
+        type_layout.setSpacing(0)
+        type_label = CaptionLabel(self.dataset_data["type"])
+        type_label.setStyleSheet("color: #107C10; background: transparent;")
+        type_layout.addWidget(type_label)
         
         title_layout.addWidget(name_label)
-        title_layout.addWidget(type_label)
+        title_layout.addWidget(type_frame)
         title_layout.addStretch()
         
         # 描述
-        desc_label = QLabel(self.dataset_data["desc"])
-        desc_label.setStyleSheet("""
-            font-size: 12px;
-            color: #6c757d;
-            background: transparent;
-        """)
+        desc_label = BodyLabel(self.dataset_data["desc"])
         desc_label.setWordWrap(True)
-        desc_label.setMaximumHeight(45)
+        desc_label.setMaximumHeight(50)
         
         info_layout.addLayout(title_layout)
         info_layout.addWidget(desc_label)
         info_layout.addStretch()
         
-        layout.addWidget(icon_label)
+        layout.addWidget(icon_container)
         layout.addLayout(info_layout, 1)
-        
-        self.setLayout(layout)
-    
-    def mousePressEvent(self, event):
-        """鼠标点击事件"""
-        if event.button() == Qt.MouseButton.LeftButton:
-            self.clicked.emit(self.dataset_data["name"])
-        super().mousePressEvent(event)
 
 
 class DatasetListView(NavigationFrame):
-    """数据集列表展示页（对应 Right02）"""
+    """数据集列表展示页 - Fluent Design"""
     
     def __init__(self):
         super().__init__(PageType.DATASET_PREVIEW)
+        self.network_manager = QNetworkAccessManager(self)
+        self.banner_pixmap = None
         self.init_ui()
+        self.load_banner_image()
     
     def init_ui(self):
-        self.setObjectName("page-dataset-list")
-        self.setStyleSheet("""
-            QWidget#page-dataset-list {
-                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 #f7fafc, stop:1 #ffffff);
+        # objectName 已由 NavigationFrame 构造函数设置为 "dataset_preview"
+        
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
+        
+        # Banner 容器 - 响应式横向填充
+        self.banner_container = QFrame()
+        self.banner_container.setFixedHeight(280)
+        self.banner_container.setStyleSheet("""
+            QFrame {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 rgba(0, 120, 212, 0.8),
+                    stop:1 rgba(0, 90, 158, 0.9));
             }
         """)
         
-        main_layout = QVBoxLayout()
-        main_layout.setContentsMargins(40, 40, 40, 40)
-        main_layout.setSpacing(25)
+        banner_layout = QVBoxLayout(self.banner_container)
+        banner_layout.setContentsMargins(0, 0, 0, 0)
+        
+        # Banner 图片标签（作为背景）
+        self.banner_label = QLabel(self.banner_container)
+        self.banner_label.setScaledContents(False)
+        self.banner_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.banner_label.setGeometry(0, 0, self.width(), 280)
+        self.banner_label.lower()  # 放到最底层
+        
+        # Banner 内容叠加层
+        overlay_widget = QWidget()
+        overlay_widget.setStyleSheet("background: transparent;")
+        overlay_layout = QVBoxLayout(overlay_widget)
+        overlay_layout.setContentsMargins(48, 32, 48, 32)
+        overlay_layout.setSpacing(12)
         
         # 标题
-        title = QLabel("📊 数据集浏览")
-        title.setStyleSheet("""
-            font-size: 28px;
-            font-weight: 700;
-            color: #1a202c;
-            background: transparent;
+        title_label = TitleLabel("数据集资源中心")
+        title_label.setStyleSheet("""
+            QLabel {
+                color: white;
+                background: transparent;
+                font-size: 32px;
+                font-weight: 600;
+            }
         """)
         
-        # 滚动区域
-        scroll_area = QScrollArea()
+        # 副标题
+        subtitle_label = BodyLabel("浏览和访问高质量的研究数据集")
+        subtitle_label.setStyleSheet("""
+            QLabel {
+                color: rgba(255, 255, 255, 0.9);
+                background: transparent;
+                font-size: 16px;
+            }
+        """)
+        
+        overlay_layout.addWidget(title_label)
+        overlay_layout.addWidget(subtitle_label)
+        overlay_layout.addStretch()
+        
+        banner_layout.addWidget(overlay_widget)
+        
+        # 内容区域 - 使用 SmoothScrollArea
+        scroll_area = SmoothScrollArea()
         scroll_area.setWidgetResizable(True)
-        scroll_area.setStyleSheet("""
-            QScrollArea {
-                border: none;
-                background: #f8f9fa;
-            }
-            QScrollBar:vertical {
-                background: #e9ecef;
-                width: 10px;
-                border-radius: 5px;
-            }
-            QScrollBar::handle:vertical {
-                background: #adb5bd;
-                border-radius: 5px;
-            }
-        """)
+        scroll_area.setStyleSheet("QScrollArea { border: none; background: transparent; }")
         
-        # 卡片容器
-        cards_widget = QWidget()
-        cards_widget.setStyleSheet("background: transparent;")
-        cards_layout = QGridLayout()
-        cards_layout.setSpacing(15)
-        cards_layout.setContentsMargins(0, 0, 0, 0)
+        # 内容容器
+        content_widget = QWidget()
+        content_widget.setStyleSheet("background: transparent;")
+        content_layout = QVBoxLayout(content_widget)
+        content_layout.setContentsMargins(48, 32, 48, 32)
+        content_layout.setSpacing(24)
         
         # 数据集数据
         datasets = [
             {
-                "name": "ImageNet-1K",
-                "type": "图像分类",
-                "desc": "包含120万张图像，覆盖1000个类别，是计算机视觉领域的基准数据集。",
+                "name": "SAR遥感数据集",
+                "type": "SAR图像",
+                "desc": "合成孔径雷达图像数据集，包含测试集和训练集，用于SAR图像处理和分析。",
                 "icon_path": "icons/right01/01.png",
-                "dataset_type": "SAR"  # 对应SAR数据集
+                "dataset_type": "SAR"
             },
             {
-                "name": "COCO 2017",
-                "type": "目标检测",
-                "desc": "包含12万张图像，标注了目标检测、分割、关键点等信息。",
+                "name": "可见光数据集",
+                "type": "可见光图像",
+                "desc": "可见光图像数据集，包含测试集和训练集，用于可见光图像处理和分析。",
                 "icon_path": "icons/right01/01.png",
-                "dataset_type": "Visible"  # 对应Visible数据集
-            },
-            {
-                "name": "MNIST",
-                "type": "手写数字",
-                "desc": "包含6万张训练图像和1万张测试图像，用于手写数字识别任务。",
-                "icon_path": "icons/right01/01.png",
-                "dataset_type": None
-            },
-            {
-                "name": "CIFAR-10",
-                "type": "图像分类",
-                "desc": "包含5万张训练图像和1万张测试图像，分为10个类别。",
-                "icon_path": "icons/right01/01.png",
-                "dataset_type": None
-            },
-            {
-                "name": "IMDb",
-                "type": "文本情感",
-                "desc": "包含5万条电影评论，用于情感分析任务（正面/负面分类）。",
-                "icon_path": "icons/right01/01.png",
-                "dataset_type": None
-            },
-            {
-                "name": "Kinetics-400",
-                "type": "视频动作",
-                "desc": "包含400个人类动作类别的视频数据集，每个类别至少有400个视频片段。",
-                "icon_path": "icons/right01/01.png",
-                "dataset_type": None
+                "dataset_type": "Visible"
             }
         ]
         
         # 保存数据集信息供点击事件使用
         self.datasets_info = {ds["name"]: ds for ds in datasets}
         
+        # 卡片网格布局
+        cards_layout = QGridLayout()
+        cards_layout.setSpacing(20)
+        cards_layout.setContentsMargins(0, 0, 0, 0)
+        
         # 创建卡片（2列布局）
         for idx, dataset in enumerate(datasets):
             card = DatasetCard(dataset)
-            card.clicked.connect(self.on_dataset_click)
+            card.datasetClicked.connect(self.on_dataset_click)  # 使用 datasetClicked 信号
             row = idx // 2
             col = idx % 2
             cards_layout.addWidget(card, row, col)
@@ -226,13 +226,58 @@ class DatasetListView(NavigationFrame):
         cards_layout.setColumnStretch(0, 1)
         cards_layout.setColumnStretch(1, 1)
         
-        cards_widget.setLayout(cards_layout)
-        scroll_area.setWidget(cards_widget)
+        content_layout.addLayout(cards_layout)
+        content_layout.addStretch()
         
-        main_layout.addWidget(title)
-        main_layout.addWidget(scroll_area)
+        scroll_area.setWidget(content_widget)
         
-        self.setLayout(main_layout)
+        # 添加到主布局
+        main_layout.addWidget(self.banner_container)
+        main_layout.addWidget(scroll_area, 1)
+    
+    def load_banner_image(self):
+        """从 URL 加载 Banner 图片"""
+        url = QUrl("https://images.unsplash.com/photo-1598194501777-edbff942e501?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=3269")
+        request = QNetworkRequest(url)
+        reply = self.network_manager.get(request)
+        reply.finished.connect(lambda: self.on_banner_loaded(reply))
+    
+    def on_banner_loaded(self, reply: QNetworkReply):
+        """Banner 图片加载完成"""
+        if reply.error() == QNetworkReply.NetworkError.NoError:
+            data = reply.readAll()
+            pixmap = QPixmap()
+            if pixmap.loadFromData(data):
+                self.banner_pixmap = pixmap
+                self.update_banner()
+        else:
+            print(f"加载 Banner 图片失败: {reply.errorString()}")
+        reply.deleteLater()
+    
+    def update_banner(self):
+        """更新 Banner 图片显示"""
+        if self.banner_pixmap and not self.banner_pixmap.isNull():
+            # 横向填充，保持宽高比裁剪
+            scaled = self.banner_pixmap.scaled(
+                self.banner_container.width(),
+                self.banner_container.height(),
+                Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                Qt.TransformationMode.SmoothTransformation
+            )
+            
+            # 居中裁剪
+            x = (scaled.width() - self.banner_container.width()) // 2
+            y = (scaled.height() - self.banner_container.height()) // 2
+            cropped = scaled.copy(x, y, self.banner_container.width(), self.banner_container.height())
+            
+            self.banner_label.setPixmap(cropped)
+            self.banner_label.setGeometry(0, 0, self.banner_container.width(), self.banner_container.height())
+    
+    def resizeEvent(self, event):
+        """窗口大小改变时重新调整 Banner"""
+        super().resizeEvent(event)
+        if self.banner_pixmap:
+            self.update_banner()
     
     def on_dataset_click(self, dataset_name):
         """数据集卡片点击事件"""
@@ -241,8 +286,10 @@ class DatasetListView(NavigationFrame):
         # 根据数据集名称跳转到对应的数据集浏览页
         dataset_info = self.datasets_info.get(dataset_name)
         if dataset_info and dataset_info.get("dataset_type"):
-            # 跳转到数据集浏览页，并传递数据集类型参数
-            SignalBus().navigate.emit(f'dataset_gallery:{dataset_info["dataset_type"]}')
+            # 先跳转到数据集浏览页
+            SignalBus().navigate.emit(PageType.DATASET_GALLERY)
+            # 再通过数据信号传递数据集类型参数
+            SignalBus().data_signal.emit("dataset_gallery", {"dataset_type": dataset_info["dataset_type"]})
         else:
             print(f"数据集 {dataset_name} 待开发")
 
