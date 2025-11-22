@@ -1,4 +1,4 @@
-PyQt6==6.9.1
-aiohttp==3.13.1
-qasync==0.28.0
+PyQt6
+aiohttp
+qasync
 PyQt6-Fluent-Widgets[full]

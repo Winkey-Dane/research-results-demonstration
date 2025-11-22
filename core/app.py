@@ -2,7 +2,6 @@ from PyQt6.QtWidgets import QApplication
 from PyQt6.QtCore import Qt
 
 from utils.path_util import resource_path
-from views.main_window import MainWindow
 
 
 class Application:
@@ -19,8 +18,11 @@ class Application:
         # except Exception as e:
         #     print(f"加载 QSS 失败: {e}")
 
-        self.window = MainWindow()
+        
+
 
     def run(self):
+        from views.main_window import MainWindow
+        self.window = MainWindow()
         self.window.show()
         # sys.exit(self.qtapp.exec())

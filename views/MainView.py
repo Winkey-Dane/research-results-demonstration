@@ -1,5 +1,5 @@
 import sys
-from PyQt6.QtWidgets import (QApplication, QMainWindow, QPushButton,
+from PyQt6.QtWidgets import (QPushButton,
                              QVBoxLayout, QHBoxLayout, QWidget, QLabel,
                              QSizePolicy, QFrame, QGridLayout)
 from PyQt6.QtCore import Qt, QUrl

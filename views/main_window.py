@@ -3,7 +3,7 @@ import sys
 
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QIcon, QGuiApplication
-from qfluentwidgets import (MSFluentWindow)
+from qfluentwidgets import MSFluentWindow
 from qfluentwidgets import FluentIcon as FIF
 
 from core.signal_bus import SignalBus

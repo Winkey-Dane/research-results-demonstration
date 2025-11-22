@@ -17,11 +17,31 @@ class ModelInfo(TypedDict):
 
 
 def dict_to_model_info(dct):
-    """将字典中的字符串转换为枚举"""
     if 'category' in dct:
         dct['category'] = ModelCategory(dct['category'])
+
     if 'input_type' in dct:
-        dct['input_type'] = DataType(dct['input_type'])
+        value = dct['input_type']
+        if isinstance(value, list):
+            dct['input_type'] = [DataType(v) for v in value]
+        else:
+            dct['input_type'] = [DataType(value)]  # 或直接 DataType(value)，看你 ModelInfo 的定义
+
     if 'output_type' in dct:
-        dct['output_type'] = DataType(dct['output_type'])
+        value = dct['output_type']
+        if isinstance(value, list):
+            dct['output_type'] = [DataType(v) for v in value]
+        else:
+            dct['output_type'] = [DataType(value)]
+
     return dct
+
+# def dict_to_model_info(dct):
+#     """将字典中的字符串转换为枚举"""
+#     if 'category' in dct:
+#         dct['category'] = ModelCategory(dct['category'])
+#     if 'input_type' in dct:
+#         dct['input_type'] = DataType(dct['input_type'])
+#     if 'output_type' in dct:
+#         dct['output_type'] = DataType(dct['output_type'])
+#     return dct
